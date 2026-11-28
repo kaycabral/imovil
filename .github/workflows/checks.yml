@@ -114,7 +114,7 @@ jobs:
             pnpm exec supabase stop --no-backup --workdir .
             pnpm db:start
           fi
-      - uses: kaycabral/toolkit/.github/actions/playwright@9c5c2ac51e3a3fc366c2147141c6abbec98ddfb4 # main
+      - uses: kaycabral/toolkit/.github/actions/playwright@fc434271da7f20fbb853e6f902c77569c75442d4 # fix/playwright-deb-cache
         with:
           working-directory: .
       - run: pnpm test:e2e
