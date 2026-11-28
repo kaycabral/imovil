@@ -1,15 +1,13 @@
-import { Container } from '@/components/container'
 import { getServerUser } from '@/lib/auth/server'
 import { listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import type { Property, PropertyStatus } from '@/shared'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent } from '@cbrl/design'
+import { Badge, Button, Card, CardContent, Container, PageHeader } from '@cbrl/design'
 import { Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FilterChip, FilterChipRow } from '../_components/filter-chip'
-import { PageHeader } from '../_components/page-header'
 import { PropertyStatusMenu } from './_components/property-status-menu'
 
 const statusFilters: { value: 'todos' | PropertyStatus; label: string }[] = [
@@ -58,6 +56,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
   return (
     <Container className="p-5 md:p-8">
       <PageHeader
+        className="mb-6 md:mb-8"
         title="Meus imóveis"
         description={`${allProperties.length} imóveis no seu portfólio.`}
       />

@@ -1,13 +1,12 @@
-import { PageHeader } from '@/app/painel/_components/page-header'
 import {
   PropertyForm,
   type PropertyFormInitial,
   type PropertyFormProfile,
 } from '@/app/painel/imoveis/_components/property-form'
-import { Container } from '@/components/container'
 import { getServerUser } from '@/lib/auth/server'
 import { getProfile, getPropertyById } from '@/lib/db'
 import { maskPostalCode } from '@cbrl/br/postal-code'
+import { Container, PageHeader } from '@cbrl/design'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -75,6 +74,7 @@ export default async function EditPropertyPage({ params }: PageProps) {
   return (
     <Container className="p-5 md:p-8">
       <PageHeader
+        className="mb-6 md:mb-8"
         title="Editar imóvel"
         description="Atualize os dados e salve para refletir nos anúncios."
       />

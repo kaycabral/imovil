@@ -1,13 +1,11 @@
-import { Container } from '@/components/container'
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug, listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent } from '@cbrl/design'
+import { Badge, Button, Card, CardContent, Container, PageHeader } from '@cbrl/design'
 import Image from 'next/image'
 import Link from 'next/link'
 import { MetricCard } from './_components/metric-card'
-import { PageHeader } from './_components/page-header'
 import { countByStatus, leadStatusLabel, listLeads, type LeadStatus } from './_data/leads'
 
 export default async function DashboardOverviewPage() {
@@ -25,6 +23,7 @@ export default async function DashboardOverviewPage() {
   return (
     <Container className="p-5 md:p-8">
       <PageHeader
+        className="mb-6 md:mb-8"
         title="Visão geral"
         description={`${greeting} Aqui está o resumo do seu portfólio hoje.`}
       />

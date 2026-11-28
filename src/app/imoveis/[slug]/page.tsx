@@ -1,7 +1,6 @@
 import { AppMenu } from '@/components/app-menu'
 import { BackendUnavailable } from '@/components/backend-unavailable'
 import { BrandLink } from '@/components/brand-link'
-import { Container } from '@/components/container'
 import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { getServerUser } from '@/lib/auth/server'
@@ -10,7 +9,7 @@ import { getBrokerById } from '@/lib/properties/broker'
 import { resolveViewerProperty } from '@/lib/properties/viewer-property'
 import type { Property } from '@/shared'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent } from '@cbrl/design'
+import { Badge, Button, Card, CardContent, Container } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
 import { Car, MapPin, Package, PawPrint } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -94,26 +93,28 @@ async function PropertyContent({ params }: PageProps) {
   return (
     <>
       {showOwnerStatusNotice && <OwnerStatusBanner status={property.status} />}
-      <Container as="article" className="flex-1 p-5 md:p-8">
-        <Breadcrumbs property={property} />
-        <TitleBlock property={property} />
-        <Gallery images={property.images} />
-        <div className="mt-10 grid gap-10 md:mt-12 md:grid-cols-[1fr_380px] md:gap-12">
-          <div className="min-w-0">
-            <Facts property={property} />
-            <Description property={property} />
-            <Details details={property.details} />
-            <LocationBlock property={property} />
+      <Container asChild className="flex-1 p-5 md:p-8">
+        <article>
+          <Breadcrumbs property={property} />
+          <TitleBlock property={property} />
+          <Gallery images={property.images} />
+          <div className="mt-10 grid gap-10 md:mt-12 md:grid-cols-[1fr_380px] md:gap-12">
+            <div className="min-w-0">
+              <Facts property={property} />
+              <Description property={property} />
+              <Details details={property.details} />
+              <LocationBlock property={property} />
+            </div>
+            <aside className="md:sticky md:top-6 md:self-start">
+              <PriceCard property={property} />
+              {broker && (
+                <div className="mt-4">
+                  <Broker {...broker} />
+                </div>
+              )}
+            </aside>
           </div>
-          <aside className="md:sticky md:top-6 md:self-start">
-            <PriceCard property={property} />
-            {broker && (
-              <div className="mt-4">
-                <Broker {...broker} />
-              </div>
-            )}
-          </aside>
-        </div>
+        </article>
       </Container>
     </>
   )
