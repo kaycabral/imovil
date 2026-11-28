@@ -1,8 +1,8 @@
 'use client'
 
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { formatAmountFromCents, maskBRLInput, parseBRLInput } from '@cbrl/br/money'
 import { Card, CardContent, Input, Switch } from '@cbrl/design'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@cbrl/design/form'
 import { type FieldPath, type FieldValues, type UseFormReturn } from 'react-hook-form'
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
