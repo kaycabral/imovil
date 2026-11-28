@@ -3,6 +3,7 @@
 import { getServerUser } from '@/lib/auth/server'
 import { updateProfileContact } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
+import { z } from 'zod'
 
 export type UpdateBrokerProfileResult = { ok: true } | { ok: false; error: string }
 
@@ -10,19 +11,30 @@ export type UpdateBrokerProfileResult = { ok: true } | { ok: false; error: strin
  * Saves the broker contact (phone + CRECI) shown on listings. Runs on the
  * server for the signed-in user only — the browser never writes the database.
  */
-export async function updateBrokerProfile(input: {
-  phone: string
-  creci: string
-}): Promise<UpdateBrokerProfileResult> {
+const PHONE_ERROR = 'Informe um celular válido com DDD.'
+
+const brokerProfileSchema = z.object({
+  phone: z
+    .string(PHONE_ERROR)
+    .trim()
+    .max(32, PHONE_ERROR)
+    .refine((v) => /^\d{10,11}$/.test(v.replace(/\D/g, '')), PHONE_ERROR),
+  creci: z
+    .string('Informe seu CRECI.')
+    .trim()
+    .min(1, 'Informe seu CRECI.')
+    .max(20, 'CRECI deve ter no máximo 20 caracteres.'),
+})
+
+export async function updateBrokerProfile(input: unknown): Promise<UpdateBrokerProfileResult> {
   const user = await getServerUser()
   if (!user) return { ok: false, error: 'Sessão expirada — entre novamente.' }
 
-  const phone = input.phone.trim()
-  const creci = input.creci.trim()
-  if (phone.replace(/\D/g, '').length < 10) {
-    return { ok: false, error: 'Informe um celular válido com DDD.' }
+  const parsed = brokerProfileSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? 'Dados inválidos.' }
   }
-  if (creci.length === 0) return { ok: false, error: 'Informe seu CRECI.' }
+  const { phone, creci } = parsed.data
 
   const saved = await updateProfileContact(user.id, { phone, creci })
   if (!saved) return { ok: false, error: 'Perfil não encontrado — entre novamente.' }

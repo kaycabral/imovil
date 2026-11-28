@@ -57,6 +57,26 @@ describe('updateBrokerProfile action', () => {
     expect(updateProfileContact).not.toHaveBeenCalled()
   })
 
+  it('recusa celular com mais de 11 dígitos', async () => {
+    const result = await updateBrokerProfile({ phone: '(92) 99999-00000', creci: 'CRECI-1' })
+    expect(result).toEqual({ ok: false, error: 'Informe um celular válido com DDD.' })
+    expect(updateProfileContact).not.toHaveBeenCalled()
+  })
+
+  it('recusa CRECI com mais de 20 caracteres', async () => {
+    const result = await updateBrokerProfile({ phone: '(92) 99999-0000', creci: 'X'.repeat(21) })
+    expect(result.ok).toBe(false)
+    expect(updateProfileContact).not.toHaveBeenCalled()
+  })
+
+  it('recusa payload malformado', async () => {
+    for (const input of [null, 'x', { phone: 123, creci: 'A' }, {}]) {
+      const result = await updateBrokerProfile(input)
+      expect(result.ok).toBe(false)
+    }
+    expect(updateProfileContact).not.toHaveBeenCalled()
+  })
+
   it('retorna erro quando o perfil não existe', async () => {
     updateProfileContact.mockResolvedValue(false)
 
