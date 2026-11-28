@@ -2,6 +2,8 @@
 
 import { updateBrokerProfile } from '@/app/actions/profile'
 import { createProperty, updateProperty } from '@/app/actions/properties'
+import { maskPostalCode, type PostalCodeAddress } from '@cbrl/br/postal-code'
+import { Button, Input, Skeleton } from '@cbrl/design'
 import {
   Form,
   FormControl,
@@ -10,9 +12,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form'
-import { maskPostalCode, type PostalCodeAddress } from '@cbrl/br/postal-code'
-import { Button, Input, Skeleton } from '@cbrl/design'
+} from '@cbrl/design/form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, MapPin } from 'lucide-react'
 import { useRouter } from 'next/navigation'

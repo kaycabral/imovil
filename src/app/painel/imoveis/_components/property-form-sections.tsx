@@ -1,6 +1,5 @@
 'use client'
 
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { propertyKindLabels, type PropertyImage } from '@/shared'
 import {
   Input,
@@ -11,6 +10,7 @@ import {
   SelectValue,
   Textarea,
 } from '@cbrl/design'
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@cbrl/design/form'
 import { Loader2, Trash2, Upload } from 'lucide-react'
 import Image from 'next/image'
 import { type UseFormReturn } from 'react-hook-form'
