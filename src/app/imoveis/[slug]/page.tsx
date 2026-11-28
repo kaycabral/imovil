@@ -7,6 +7,7 @@ import { Header } from '@/components/header'
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug } from '@/lib/db'
 import { getBrokerById } from '@/lib/properties/broker'
+import { resolveViewerProperty } from '@/lib/properties/viewer-property'
 import type { Property } from '@/shared'
 import { formatBRLFromCents } from '@cbrl/br/money'
 import { Badge, Button, Card, CardContent } from '@cbrl/design'
@@ -69,18 +70,15 @@ export default function PropertyPage({ params }: PageProps) {
 
 async function PropertyContent({ params }: PageProps) {
   const { slug } = await params
-  const result = await loadProperty(slug)
-  if (!result.ok) return <UnavailableContent />
+  const anonymous = await loadProperty(slug)
+  if (!anonymous.ok) return <UnavailableContent />
 
   const viewer = await getServerUser()
-  // Imóveis não publicados só aparecem pro dono — evita "vazar" rascunho via URL direta.
-  // The anonymous read never returns them; RLS only shows them to their owner.
-  let property = result.data
-  if (!property && viewer) {
-    const own = await loadOwnProperty(slug, viewer.id)
-    if (!own.ok) return <UnavailableContent />
-    property = own.data
-  }
+  const result = await resolveViewerProperty(anonymous, viewer?.id ?? null, (viewerId) =>
+    loadOwnProperty(slug, viewerId),
+  )
+  if (!result.ok) return <UnavailableContent />
+  const property = result.data
   if (!property) notFound()
   const isOwner = viewer?.id === property.ownerId
   if (property.status !== 'published' && !isOwner) notFound()
