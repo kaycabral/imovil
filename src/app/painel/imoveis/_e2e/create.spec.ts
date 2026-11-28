@@ -53,7 +53,9 @@ test('broker creates a new property as draft via the form', async ({ page, broke
   await expect(page.getByText(title).filter({ visible: true })).toBeVisible()
 
   // Sanity check no banco — garante que o imóvel foi criado pelo owner certo como draft.
-  const created = (await listProperties({ ownerId: broker.id })).filter((p) => p.title === title)
+  const created = (await listProperties(broker.id, { ownerId: broker.id })).filter(
+    (p) => p.title === title,
+  )
   expect(created).toHaveLength(1)
   const data = created[0]!
   expect(data.status).toBe('draft')

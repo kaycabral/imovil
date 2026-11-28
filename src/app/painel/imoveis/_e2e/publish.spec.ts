@@ -3,7 +3,11 @@ import { getPropertyById } from '@e2e/seed'
 
 test.use({ authAsBroker: true })
 
-test('broker publishes a draft property from the list menu', async ({ page, seedProperty }) => {
+test('broker publishes a draft property from the list menu', async ({
+  page,
+  broker,
+  seedProperty,
+}) => {
   const { id, title } = await seedProperty({
     status: 'draft',
     overrides: { title: 'Draft a publicar' },
@@ -21,6 +25,6 @@ test('broker publishes a draft property from the list menu', async ({ page, seed
   await expect(page.getByText('Imóvel publicado.')).toBeVisible()
   await expect(row.getByText('Publicado')).toBeVisible()
 
-  const stored = await getPropertyById(id)
+  const stored = await getPropertyById(id, broker.id)
   expect(stored?.status).toBe('published')
 })

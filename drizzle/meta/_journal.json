@@ -15,6 +15,13 @@
       "when": 1794927889080,
       "tag": "0001_auth_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795874541906,
+      "tag": "0002_runtime_role",
+      "breakpoints": true
     }
   ]
 }

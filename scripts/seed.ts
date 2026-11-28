@@ -4,7 +4,8 @@
 // every run; never touches other owners. Reads URL/keys/database from
 // `supabase status`, so it can only ever target the local stack.
 
-import { imovilDb } from '@/db'
+import { imovilDb, localRuntimeUrl } from '@/db'
+import { imovilOwnerDb } from '@/db/owner'
 import type { PropertyCreateInput } from '@/shared'
 import { readLocalSupabase } from '@cbrl/supabase/local'
 
@@ -15,6 +16,7 @@ Object.assign(process.env, {
   NEXT_PUBLIC_SUPABASE_URL: local.apiUrl,
   SUPABASE_SECRET_KEY: local.secretKey,
   POSTGRES_URL: local.dbUrl,
+  IMOVIL_DATABASE_URL: localRuntimeUrl(local.dbUrl),
 })
 
 const OWNER = {
@@ -134,7 +136,7 @@ async function main(): Promise<void> {
     console.error('\nO stack local está rodando? Suba com `pnpm db:start` antes.\n')
     process.exitCode = 1
   } finally {
-    await imovilDb.close()
+    await Promise.all([imovilDb.close(), imovilOwnerDb.close()])
   }
 }
 

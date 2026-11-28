@@ -67,3 +67,31 @@ export async function truncateImovilTables(db: ImovilDb): Promise<void> {
   await db.execute(sql`truncate table properties, profiles, changelog restart identity cascade`)
   await db.execute(sql`delete from auth.users`)
 }
+
+/** Password of `imovil_app` on the LOCAL stack only (production sets its own, see the ADR). */
+const LOCAL_RUNTIME_PASSWORD = 'imovil_app'
+
+/**
+ * `IMOVIL_DATABASE_URL` for the local stack: same host and database as the
+ * owner URL, logged in as the runtime role. Refuses a non-local URL.
+ */
+export function localRuntimeUrl(ownerUrl: string): string {
+  const url = new URL(ownerUrl)
+  if (!LOCAL_HOSTS.has(url.hostname)) {
+    throw new Error(
+      `refusing to derive a runtime URL for a non-local database (host: ${url.hostname})`,
+    )
+  }
+  url.username = 'imovil_app'
+  url.password = LOCAL_RUNTIME_PASSWORD
+  return url.toString()
+}
+
+/**
+ * Let `imovil_app` log in on the LOCAL stack (the migration creates it NOLOGIN;
+ * in production the owner sets the password by hand). Run as the owner.
+ */
+export async function enableLocalRuntimeLogin(db: ImovilDb): Promise<void> {
+  assertLocalDatabase()
+  await db.execute(sql.raw(`alter role imovil_app with login password '${LOCAL_RUNTIME_PASSWORD}'`))
+}

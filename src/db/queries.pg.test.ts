@@ -1,6 +1,6 @@
 import { isUniqueViolation } from '@cbrl/pg'
 import { sql } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   getProfile,
   getPropertyById,
@@ -16,6 +16,7 @@ import {
   updateProperty,
   type PropertyWrite,
 } from './index'
+import { imovilOwnerDb } from './owner'
 import { changelog } from './schema'
 
 const BROKER = '11111111-1111-4111-8111-111111111111'
@@ -52,12 +53,10 @@ async function pgError(promise: Promise<unknown>): Promise<unknown> {
   throw new Error('expected the query to fail')
 }
 
-beforeAll(async () => {
-  await imovilDb.migrate()
-})
-
+// Queries run as the runtime role (`IMOVIL_DATABASE_URL`, see vitest.pg.setup.ts);
+// fixtures and raw checks use the owner connection.
 beforeEach(async () => {
-  const db = imovilDb.db()
+  const db = imovilOwnerDb.db()
   await truncateImovilTables(db)
   await seedUser(db, {
     id: BROKER,
@@ -69,12 +68,12 @@ beforeEach(async () => {
 })
 
 afterAll(async () => {
-  await imovilDb.close()
+  await Promise.all([imovilDb.close(), imovilOwnerDb.close()])
 })
 
 describe('profiles', () => {
   it('are created by the auth trigger from the Google metadata', async () => {
-    await expect(getProfile(BROKER)).resolves.toEqual({
+    await expect(getProfile(BROKER, BROKER)).resolves.toEqual({
       id: BROKER,
       displayName: 'Ana Souza',
       avatarUrl: 'https://example.com/ana.png',
@@ -87,7 +86,7 @@ describe('profiles', () => {
     await expect(
       updateProfileContact(BROKER, { phone: '92999990000', creci: 'CRECI-1' }),
     ).resolves.toBe(true)
-    await expect(getProfile(BROKER)).resolves.toMatchObject({
+    await expect(getProfile(BROKER, BROKER)).resolves.toMatchObject({
       phone: '92999990000',
       creci: 'CRECI-1',
     })
@@ -105,7 +104,7 @@ describe('properties', () => {
     const { id, slug } = await insertProperty(BROKER, 'apto-adrianopolis-abc123', write())
     expect(slug).toBe('apto-adrianopolis-abc123')
 
-    const byId = await getPropertyById(id)
+    const byId = await getPropertyById(id, BROKER)
     expect(byId).toMatchObject({
       id,
       ownerId: BROKER,
@@ -115,25 +114,25 @@ describe('properties', () => {
       details: [],
     })
     expect(byId).not.toHaveProperty('floor')
-    await expect(getPropertyBySlug(slug)).resolves.toEqual(byId)
-    await expect(listProperties({ status: 'published' })).resolves.toEqual([])
-    await expect(listProperties({ ownerId: BROKER })).resolves.toHaveLength(1)
+    await expect(getPropertyBySlug(slug, BROKER)).resolves.toEqual(byId)
+    await expect(listProperties(null, { status: 'published' })).resolves.toEqual([])
+    await expect(listProperties(BROKER, { ownerId: BROKER })).resolves.toHaveLength(1)
   })
 
   it('treat a malformed id as not found instead of a Postgres error', async () => {
-    await expect(getPropertyById('not-a-uuid')).resolves.toBeNull()
+    await expect(getPropertyById('not-a-uuid', null)).resolves.toBeNull()
   })
 
   it('list newest first and filter by owner and status', async () => {
     const first = await insertProperty(BROKER, 'first', write())
     const second = await insertProperty(BROKER, 'second', write({ floor: 3 }))
     await insertProperty(OTHER, 'third', write())
-    await setPropertyStatus(first.id, 'published')
+    await setPropertyStatus(first.id, BROKER, 'published')
 
-    const mine = await listProperties({ ownerId: BROKER })
+    const mine = await listProperties(BROKER, { ownerId: BROKER })
     expect(mine.map((p) => p.slug)).toEqual(['second', 'first'])
     expect(mine[0]?.floor).toBe(3)
-    const published = await listProperties({ status: 'published' })
+    const published = await listProperties(null, { status: 'published' })
     expect(published.map((p) => p.id)).toEqual([first.id])
     expect(second.slug).toBe('second')
   })
@@ -148,10 +147,10 @@ describe('properties', () => {
 
   it('keep coordinates as a pair and clear both when geocoding fails', async () => {
     const { id } = await insertProperty(BROKER, 'coords', write())
-    await updateProperty(id, write({ coords: null }))
-    await expect(getPropertyById(id)).resolves.toMatchObject({ coords: null })
+    await updateProperty(id, BROKER, write({ coords: null }))
+    await expect(getPropertyById(id, BROKER)).resolves.toMatchObject({ coords: null })
     const error = await pgError(
-      imovilDb.db().execute(sql`update properties set lat = 1, lng = null where id = ${id}`),
+      imovilOwnerDb.db().execute(sql`update properties set lat = 1, lng = null where id = ${id}`),
     )
     const reason = error instanceof Error ? (error.cause ?? error) : error
     expect(String(reason)).toMatch(/properties_coords_pair/)
@@ -166,20 +165,20 @@ describe('properties', () => {
 
   it('hold sale prices beyond int4 (cents)', async () => {
     const { id } = await insertProperty(BROKER, 'mansion', write({ price: 3_500_000_000 }))
-    await expect(getPropertyById(id)).resolves.toMatchObject({ price: 3_500_000_000 })
+    await expect(getPropertyById(id, BROKER)).resolves.toMatchObject({ price: 3_500_000_000 })
   })
 
   it('cascade away with the owner', async () => {
     await insertProperty(BROKER, 'gone', write())
-    await imovilDb.db().execute(sql`delete from auth.users where id = ${BROKER}`)
-    await expect(getProfile(BROKER)).resolves.toBeNull()
-    await expect(getPropertyBySlug('gone')).resolves.toBeNull()
+    await imovilOwnerDb.db().execute(sql`delete from auth.users where id = ${BROKER}`)
+    await expect(getProfile(BROKER, BROKER)).resolves.toBeNull()
+    await expect(getPropertyBySlug('gone', BROKER)).resolves.toBeNull()
   })
 })
 
 describe('changelog', () => {
   it('lists releases newest first', async () => {
-    await imovilDb
+    await imovilOwnerDb
       .db()
       .insert(changelog)
       .values([
@@ -195,7 +194,7 @@ describe('changelog', () => {
 describe('row level security', () => {
   it('exposes nothing to the public API roles', async () => {
     await insertProperty(BROKER, 'hidden', write())
-    const rows = await imovilDb.db().transaction(async (tx) => {
+    const rows = await imovilOwnerDb.db().transaction(async (tx) => {
       await tx.execute(sql`set local role anon`)
       const result = await tx.execute(sql`select count(*)::int as n from properties`)
       return result.rows

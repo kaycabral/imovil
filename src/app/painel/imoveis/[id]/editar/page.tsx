@@ -22,11 +22,11 @@ export default async function EditPropertyPage({ params }: PageProps) {
   const user = await getServerUser()
   if (!user) notFound()
 
-  const property = await getPropertyById(id)
+  const property = await getPropertyById(id, user.id)
   if (!property) notFound()
   if (property.ownerId !== user.id) notFound()
 
-  const stored = await getProfile(user.id)
+  const stored = await getProfile(user.id, user.id)
   const profile: PropertyFormProfile = {
     id: user.id,
     phone: stored?.phone ?? null,

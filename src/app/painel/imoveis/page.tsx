@@ -43,7 +43,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
 
   const user = await getServerUser()
   const features = getFeatures()
-  const allProperties = user ? await listProperties({ ownerId: user.id }) : []
+  const allProperties = user ? await listProperties(user.id, { ownerId: user.id }) : []
   const properties =
     selected === 'todos' ? allProperties : allProperties.filter((p) => p.status === selected)
 

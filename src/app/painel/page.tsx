@@ -19,7 +19,7 @@ export default async function DashboardOverviewPage() {
   const firstName = userName?.split(/\s+/)[0] ?? user?.email?.split('@')[0] ?? null
   const greeting = firstName ? `Olá, ${firstName}.` : 'Olá.'
 
-  const properties = user ? await listProperties({ ownerId: user.id }) : []
+  const properties = user ? await listProperties(user.id, { ownerId: user.id }) : []
   const recentProperties = properties.slice(0, 4)
 
   return (
@@ -29,7 +29,11 @@ export default async function DashboardOverviewPage() {
         description={`${greeting} Aqui está o resumo do seu portfólio hoje.`}
       />
       {features.leads ? (
-        <LeadsAwareDashboard properties={properties} recentProperties={recentProperties} />
+        <LeadsAwareDashboard
+          viewerId={user?.id ?? null}
+          properties={properties}
+          recentProperties={recentProperties}
+        />
       ) : (
         <PropertiesOnlyDashboard properties={properties} recentProperties={recentProperties} />
       )}
@@ -73,16 +77,18 @@ function PropertiesOnlyDashboard({
 }
 
 async function LeadsAwareDashboard({
+  viewerId,
   properties,
   recentProperties,
 }: {
+  viewerId: string | null
   properties: Property[]
   recentProperties: Property[]
 }) {
   const leads = listLeads()
   const recentLeads = leads.slice(0, 5)
   const recentLeadProperties = await Promise.all(
-    recentLeads.map((l) => getPropertyBySlug(l.propertySlug)),
+    recentLeads.map((l) => getPropertyBySlug(l.propertySlug, viewerId)),
   )
   const counts = countByStatus()
   const totalLeads = leads.length

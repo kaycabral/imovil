@@ -5,14 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Mocks precisam ser definidos antes do import do módulo sob teste.
 const getServerUser = vi.fn<() => Promise<SessionUser | null>>()
-const getProfile = vi.fn<(id: string) => Promise<Profile | null>>()
-const getPropertyById = vi.fn<(id: string) => Promise<Property | null>>()
+const getProfile = vi.fn<(id: string, viewerId: string | null) => Promise<Profile | null>>()
+const getPropertyById = vi.fn<(id: string, viewerId: string | null) => Promise<Property | null>>()
 const insertProperty =
   vi.fn<
     (ownerId: string, slug: string, input: PropertyWrite) => Promise<{ id: string; slug: string }>
   >()
-const writeProperty = vi.fn<(id: string, input: PropertyWrite) => Promise<void>>()
-const writePropertyStatus = vi.fn<(id: string, status: PropertyStatus) => Promise<void>>()
+const writeProperty = vi.fn<(id: string, ownerId: string, input: PropertyWrite) => Promise<void>>()
+const writePropertyStatus =
+  vi.fn<(id: string, ownerId: string, status: PropertyStatus) => Promise<void>>()
 const revalidatePath = vi.fn<(path: string) => void>()
 const geocodeAddress = vi.fn<
   (q: { street?: string; neighborhood: string; city: string; state: string }) => Promise<{
@@ -25,12 +26,14 @@ vi.mock('@/lib/auth/server', () => ({
   getServerUser: () => getServerUser(),
 }))
 vi.mock('@/lib/db', () => ({
-  getProfile: (id: string) => getProfile(id),
-  getPropertyById: (id: string) => getPropertyById(id),
+  getProfile: (id: string, viewerId: string | null) => getProfile(id, viewerId),
+  getPropertyById: (id: string, viewerId: string | null) => getPropertyById(id, viewerId),
   insertProperty: (ownerId: string, slug: string, input: PropertyWrite) =>
     insertProperty(ownerId, slug, input),
-  updateProperty: (id: string, input: PropertyWrite) => writeProperty(id, input),
-  setPropertyStatus: (id: string, status: PropertyStatus) => writePropertyStatus(id, status),
+  updateProperty: (id: string, ownerId: string, input: PropertyWrite) =>
+    writeProperty(id, ownerId, input),
+  setPropertyStatus: (id: string, ownerId: string, status: PropertyStatus) =>
+    writePropertyStatus(id, ownerId, status),
 }))
 vi.mock('next/cache', () => ({
   revalidatePath: (path: string) => revalidatePath(path),
@@ -160,7 +163,7 @@ describe('createProperty action', () => {
       ok: false,
       error: 'Cadastre seu celular antes de publicar um imóvel.',
     })
-    expect(getProfile).toHaveBeenCalledWith('u1')
+    expect(getProfile).toHaveBeenCalledWith('u1', 'u1')
     expect(insertProperty).not.toHaveBeenCalled()
   })
 
@@ -281,7 +284,7 @@ describe('updateProperty action', () => {
     getPropertyById.mockResolvedValue(null)
     const result = await updateProperty('p1', validInput())
     expect(result).toEqual({ ok: false, error: 'Imóvel não encontrado.' })
-    expect(getPropertyById).toHaveBeenCalledWith('p1')
+    expect(getPropertyById).toHaveBeenCalledWith('p1', 'u1')
   })
 
   it('bloqueia quando não é o dono', async () => {
@@ -321,7 +324,7 @@ describe('updateProperty action', () => {
       city: 'Manaus',
       state: 'AM',
     })
-    expect(writeProperty.mock.calls[0]![1].coords).toEqual({ lat: -3.123, lng: -60.987 })
+    expect(writeProperty.mock.calls[0]![2].coords).toEqual({ lat: -3.123, lng: -60.987 })
   })
 
   it('NÃO re-geocodifica quando endereço não mudou', async () => {
@@ -334,7 +337,7 @@ describe('updateProperty action', () => {
 
     expect(result.ok).toBe(true)
     expect(geocodeAddress).not.toHaveBeenCalled()
-    expect(writeProperty.mock.calls[0]![1].coords).toEqual(existingCoords)
+    expect(writeProperty.mock.calls[0]![2].coords).toEqual(existingCoords)
   })
 
   it('dono atualiza com sucesso + revalida paths', async () => {
@@ -346,8 +349,9 @@ describe('updateProperty action', () => {
 
     expect(result).toEqual({ ok: true, slug: 'apto-x' })
     expect(writeProperty).toHaveBeenCalledTimes(1)
-    const [id, patch] = writeProperty.mock.calls[0]!
+    const [id, ownerId, patch] = writeProperty.mock.calls[0]!
     expect(id).toBe('p1')
+    expect(ownerId).toBe('u1')
     // floor ausente vira null explícito (limpa o valor anterior).
     expect(patch).toMatchObject({ kind: 'apartment', floor: null })
     // NÃO deve mexer em status/createdAt/broker no update
@@ -366,7 +370,7 @@ describe('updateProperty action', () => {
 
     await updateProperty('p1', { ...validInput(), floor: 7 })
 
-    expect(writeProperty.mock.calls[0]![1].floor).toBe(7)
+    expect(writeProperty.mock.calls[0]![2].floor).toBe(7)
   })
 })
 
@@ -414,7 +418,7 @@ describe('setPropertyStatus action', () => {
     const result = await setPropertyStatus('p1', 'published')
 
     expect(result).toEqual({ ok: true })
-    expect(writePropertyStatus).toHaveBeenCalledWith('p1', 'published')
+    expect(writePropertyStatus).toHaveBeenCalledWith('p1', 'u1', 'published')
     expect(revalidatePath).toHaveBeenCalledWith('/painel/imoveis')
     expect(revalidatePath).toHaveBeenCalledWith('/imoveis')
     expect(revalidatePath).toHaveBeenCalledWith('/imoveis/apto-x')
