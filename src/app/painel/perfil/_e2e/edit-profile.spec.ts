@@ -13,7 +13,7 @@ test('broker edits phone and creci in profile page', async ({ page, broker }) =>
 
   await expect(page.getByText('Perfil atualizado.')).toBeVisible()
 
-  const data = await getProfile(broker.id)
+  const data = await getProfile(broker.id, broker.id)
   expect(data?.phone).toBe('(92) 98888-7777')
   expect(data?.creci).toBe('CRECI-AM 9876-F')
 })

@@ -1,11 +1,11 @@
 import {
   getProfile,
   getPropertyById,
-  imovilDb,
   seedProperty as insertSeedProperty,
   listProperties,
   updateProfileContact,
 } from '@/db'
+import { imovilOwnerDb } from '@/db/owner'
 import { propertyCreateSchema, type PropertyCreateInput, type PropertyStatus } from '@/shared'
 import { createClient } from '@supabase/supabase-js'
 
@@ -101,7 +101,7 @@ export async function seedProperty(input: SeedPropertyInput): Promise<SeededProp
   const { floor, ...data } = propertyCreateSchema.parse({ ...defaultInput, ...input.overrides })
   const coords = input.coords === undefined ? { lat: -3.1, lng: -60.02 } : input.coords
   const slug = `${slugify(data.title) || 'imovel'}-${randomSuffix()}`
-  const id = await insertSeedProperty(imovilDb.db(), {
+  const id = await insertSeedProperty(imovilOwnerDb.db(), {
     ...data,
     floor: floor ?? null,
     lat: coords?.lat ?? null,

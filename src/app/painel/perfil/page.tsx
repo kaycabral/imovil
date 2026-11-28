@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const user = await getServerUser()
-  const profile = user ? await getProfile(user.id) : null
+  const profile = user ? await getProfile(user.id, user.id) : null
   const initialValues: ProfileFormValues = {
     phone: profile?.phone ?? '',
     creci: profile?.creci ?? '',

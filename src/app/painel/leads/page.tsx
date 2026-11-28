@@ -1,4 +1,5 @@
 import { Container } from '@/components/container'
+import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import { whatsappUrl } from '@cbrl/br/phone'
@@ -36,7 +37,10 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
   const allLeads = listLeads()
   const leads = selected === 'todos' ? allLeads : allLeads.filter((l) => l.status === selected)
   const counts = countByStatus()
-  const leadProperties = await Promise.all(leads.map((l) => getPropertyBySlug(l.propertySlug)))
+  const viewerId = (await getServerUser())?.id ?? null
+  const leadProperties = await Promise.all(
+    leads.map((l) => getPropertyBySlug(l.propertySlug, viewerId)),
+  )
 
   return (
     <Container className="p-5 md:p-8">

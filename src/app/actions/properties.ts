@@ -26,7 +26,7 @@ type BrokerGate = { ok: true } | { ok: false; error: string }
  * são compostos em runtime via `getBrokerById` no render do anúncio.
  */
 async function requireBrokerProfile(userId: string): Promise<BrokerGate> {
-  const profile = await getProfile(userId)
+  const profile = await getProfile(userId, userId)
   if (!profile?.phone) {
     return { ok: false, error: 'Cadastre seu celular antes de publicar um imóvel.' }
   }
@@ -110,7 +110,7 @@ export async function updateProperty(
   }
   const data = parsed.data
 
-  const current = await getPropertyById(propertyId)
+  const current = await getPropertyById(propertyId, user.id)
   if (!current) return { ok: false, error: 'Imóvel não encontrado.' }
   if (current.ownerId !== user.id) return { ok: false, error: 'Sem permissão.' }
 
@@ -132,7 +132,7 @@ export async function updateProperty(
       })
     : current.coords
 
-  await writeProperty(propertyId, { ...data, floor: data.floor ?? null, coords })
+  await writeProperty(propertyId, user.id, { ...data, floor: data.floor ?? null, coords })
 
   revalidatePath('/painel/imoveis')
   revalidatePath('/imoveis')
@@ -153,11 +153,11 @@ export async function setPropertyStatus(
   const user = await getServerUser()
   if (!user) return { ok: false, error: 'Sessão expirada. Faça login novamente.' }
 
-  const current = await getPropertyById(propertyId)
+  const current = await getPropertyById(propertyId, user.id)
   if (!current) return { ok: false, error: 'Imóvel não encontrado.' }
   if (current.ownerId !== user.id) return { ok: false, error: 'Sem permissão.' }
 
-  await writePropertyStatus(propertyId, parsed.data)
+  await writePropertyStatus(propertyId, user.id, parsed.data)
 
   revalidatePath('/painel/imoveis')
   revalidatePath('/imoveis')

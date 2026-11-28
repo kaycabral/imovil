@@ -16,9 +16,12 @@ export function propertySlugFromPath(pathname: string): string | null {
 type Visibility = { status: PropertyStatus; ownerId: string } | null
 
 export type PropertyGateDeps = {
-  /** Status + owner by slug; null when the slug does not exist. May throw. */
-  lookup: (slug: string) => Promise<Visibility>
-  /** Signed-in user id, read only when the property is not published. */
+  /**
+   * Status + owner by slug as `viewerId` sees it (RLS: published for everyone,
+   * drafts/paused only for their owner); null when missing or invisible. May throw.
+   */
+  lookup: (slug: string, viewerId: string | null) => Promise<Visibility>
+  /** Signed-in user id, read only when the anonymous lookup finds nothing visible. */
   viewerId: () => Promise<string | null>
   timeoutMs?: number
 }
@@ -33,23 +36,30 @@ export const PROPERTY_GATE_TIMEOUT_MS = 1500
  *
  * Only a missing slug, or an unpublished one seen by anyone but its owner, is a
  * 404. A failing or slow lookup returns false: the page keeps its own checks
- * and its "backend unavailable" state.
+ * and its "backend unavailable" state. The session is read only when the
+ * anonymous lookup finds nothing published.
  */
 export async function isPropertyNotFound(slug: string, deps: PropertyGateDeps): Promise<boolean> {
-  const { lookup, viewerId, timeoutMs = PROPERTY_GATE_TIMEOUT_MS } = deps
+  const { timeoutMs = PROPERTY_GATE_TIMEOUT_MS } = deps
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<'timeout'>((resolve) => {
     timer = setTimeout(() => resolve('timeout'), timeoutMs)
   })
   try {
-    const found = await Promise.race([lookup(slug), timeout])
-    if (found === 'timeout') return false
-    if (!found) return true
-    if (found.status === 'published') return false
-    return (await viewerId()) !== found.ownerId
+    const visible = await Promise.race([isVisible(slug, deps), timeout])
+    return visible === 'timeout' ? false : !visible
   } catch {
     return false
   } finally {
     clearTimeout(timer)
   }
+}
+
+async function isVisible(slug: string, deps: PropertyGateDeps): Promise<boolean> {
+  const anonymous = await deps.lookup(slug, null)
+  if (anonymous?.status === 'published') return true
+  const viewer = await deps.viewerId()
+  if (viewer === null) return false
+  const own = await deps.lookup(slug, viewer)
+  return own !== null && (own.status === 'published' || own.ownerId === viewer)
 }

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default async function NewPropertyPage() {
   const user = await getServerUser()
-  const stored = user ? await getProfile(user.id) : null
+  const stored = user ? await getProfile(user.id, user.id) : null
   const profile: PropertyFormProfile = {
     id: user?.id ?? '',
     phone: stored?.phone ?? null,

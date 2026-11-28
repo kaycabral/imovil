@@ -18,8 +18,12 @@ describe('propertySlugFromPath', () => {
 
 const owner = 'owner-1'
 const viewer = (id: string | null) => () => Promise.resolve(id)
-const found = (status: 'published' | 'draft' | 'paused') => () =>
-  Promise.resolve({ status, ownerId: owner })
+// Mirrors RLS: unpublished rows are visible only to their owner.
+const found =
+  (status: 'published' | 'draft' | 'paused') => (_slug: string, viewerId: string | null) =>
+    Promise.resolve(
+      status === 'published' || viewerId === owner ? { status, ownerId: owner } : null,
+    )
 
 describe('isPropertyNotFound', () => {
   it('is 404 for an unknown slug', async () => {

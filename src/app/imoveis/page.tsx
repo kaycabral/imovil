@@ -46,7 +46,7 @@ export default function ListingPage({ searchParams }: { searchParams: SearchPara
 
 async function PublishedListing({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams
-  const result = await readBackend(() => listProperties({ status: 'published' }), {
+  const result = await readBackend(() => listProperties(null, { status: 'published' }), {
     label: 'published properties',
   })
   if (!result.ok) return <BackendUnavailable />

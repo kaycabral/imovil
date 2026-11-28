@@ -47,6 +47,7 @@ Runbook do ambiente de produção do imovil: o que roda onde, como mudança cheg
 ### Vercel
 
 - Envs de Production (a integração Supabase ↔ Vercel injeta as três primeiras): `POSTGRES_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MAPTILER_API_KEY`, flags `IMOVIL_FEATURE_*`.
+- `IMOVIL_DATABASE_URL` (Production e Preview): o app em runtime conecta por ela como `imovil_app`, pelo **transaction pooler** (6543): `postgresql://imovil_app.<ref>:<senha>@aws-<n>-sa-east-1.pooler.supabase.com:6543/postgres`. A senha é definida uma vez no SQL Editor (`alter role imovil_app with login password '<senha forte>'`) e guardada só na Vercel. O `POSTGRES_URL` (dono) não é lido pelo app; ver [ADR 0001](adr/0001-runtime-database-role.md).
 - **Nunca** `ENABLE_TEST_AUTH` em Production/Preview.
 - Settings → Deployment Checks: exigir o check `migrate-production` antes de promover pra produção.
 - Deployment Protection (Vercel Authentication) só em Preview; o domínio de produção é público.

@@ -7,6 +7,7 @@ import { Header } from '@/components/header'
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug } from '@/lib/db'
 import { getBrokerById } from '@/lib/properties/broker'
+import { resolveViewerProperty } from '@/lib/properties/viewer-property'
 import type { Property } from '@/shared'
 import { formatBRLFromCents } from '@cbrl/br/money'
 import { Badge, Button, Card, CardContent } from '@cbrl/design'
@@ -23,8 +24,14 @@ import { PropertyMap } from './_components/property-map'
 type PageProps = { params: Promise<{ slug: string }> }
 
 // Shared by generateMetadata + the page so one request reads the database once.
+// Anonymous read: RLS returns only published listings, so drafts and paused
+// ones are read again as the signed-in owner (`loadOwnProperty`).
 const loadProperty = cache((slug: string) =>
-  readBackend(() => getPropertyBySlug(slug), { label: `property ${slug}` }),
+  readBackend(() => getPropertyBySlug(slug, null), { label: `property ${slug}` }),
+)
+
+const loadOwnProperty = cache((slug: string, viewerId: string) =>
+  readBackend(() => getPropertyBySlug(slug, viewerId), { label: `own property ${slug}` }),
 )
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -63,19 +70,25 @@ export default function PropertyPage({ params }: PageProps) {
 
 async function PropertyContent({ params }: PageProps) {
   const { slug } = await params
-  const result = await loadProperty(slug)
+  const anonymous = await loadProperty(slug)
+  if (!anonymous.ok) return <UnavailableContent />
+
+  const viewer = await getServerUser()
+  const result = await resolveViewerProperty(anonymous, viewer?.id ?? null, (viewerId) =>
+    loadOwnProperty(slug, viewerId),
+  )
   if (!result.ok) return <UnavailableContent />
   const property = result.data
   if (!property) notFound()
-
-  const viewer = await getServerUser()
   const isOwner = viewer?.id === property.ownerId
-  // Imóveis não publicados só aparecem pro dono — evita "vazar" rascunho via URL direta.
   if (property.status !== 'published' && !isOwner) notFound()
   const showOwnerStatusNotice = isOwner && property.status !== 'published'
 
   // Broker card is optional: if the profile read fails the listing still renders.
-  const brokerRead = await readBackend(() => getBrokerById(property.ownerId), { label: 'broker' })
+  const ownerId = property.ownerId
+  const brokerRead = await readBackend(() => getBrokerById(ownerId, viewer?.id ?? null), {
+    label: 'broker',
+  })
   const broker = brokerRead.ok ? brokerRead.data : null
 
   return (

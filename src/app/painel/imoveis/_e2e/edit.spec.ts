@@ -3,7 +3,7 @@ import { getPropertyById } from '@e2e/seed'
 
 test.use({ authAsBroker: true })
 
-test('broker edits a property title from the list menu', async ({ page, seedProperty }) => {
+test('broker edits a property title from the list menu', async ({ page, broker, seedProperty }) => {
   const { id, title } = await seedProperty({
     status: 'published',
     overrides: { title: 'Título original E2E' },
@@ -32,6 +32,6 @@ test('broker edits a property title from the list menu', async ({ page, seedProp
   // picks the one that's actually shown and avoids strict-mode duplicates.
   await expect(page.getByText(updatedTitle).filter({ visible: true })).toBeVisible()
 
-  const stored = await getPropertyById(id)
+  const stored = await getPropertyById(id, broker.id)
   expect(stored?.title).toBe(updatedTitle)
 })
