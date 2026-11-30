@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+const mocks = vi.hoisted(() => ({ getServerUser: vi.fn() }))
+vi.mock('@/lib/auth/server', () => ({ getServerUser: mocks.getServerUser }))
+
 import { GET } from './route'
 
 const responseBodySchema = z
@@ -25,11 +28,21 @@ function buildContext(postalCode: string) {
 }
 
 beforeEach(() => {
+  mocks.getServerUser.mockResolvedValue({ uid: 'u1' })
   vi.stubGlobal('fetch', vi.fn())
 })
 afterEach(() => vi.unstubAllGlobals())
 
 describe('/api/postal-code/[postalCode]', () => {
+  it('retorna 401 sem sessão e não chama BrasilAPI', async () => {
+    mocks.getServerUser.mockResolvedValue(null)
+    const mockFetch = vi.fn()
+    vi.stubGlobal('fetch', mockFetch)
+    const res = await GET(buildReq(), buildContext('69057070'))
+    expect(res.status).toBe(401)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
   it('retorna 400 se CEP não tem 8 dígitos', async () => {
     const res = await GET(buildReq(), buildContext('abc'))
     expect(res.status).toBe(400)

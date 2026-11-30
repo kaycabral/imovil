@@ -1,3 +1,4 @@
+import { getServerUser } from '@/lib/auth/server'
 import { clientIp, createRateLimiter } from '@/lib/rate-limit'
 import { lookupPostalCode } from '@cbrl/br/postal-code'
 import { NextResponse } from 'next/server'
@@ -14,6 +15,9 @@ const FAILURES = {
 } as const
 
 export async function GET(req: Request, { params }: { params: Promise<{ postalCode: string }> }) {
+  const user = await getServerUser()
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   const ip = clientIp(req)
   const rate = limiter.check(`postal:${ip}`)
   if (!rate.ok) {
