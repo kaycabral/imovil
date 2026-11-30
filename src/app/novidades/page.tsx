@@ -79,12 +79,12 @@ async function ReleaseList() {
 
 export default function NovidadesPage() {
   return (
-    <main className="bg-background text-foreground flex min-h-screen flex-col">
+    <main className="flex flex-col">
       <Header>
         <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
         <AppMenu />
       </Header>
-      <Container className="flex-1 px-4 py-12 md:px-6 md:py-20">
+      <Container gutter="sm" className="flex-1 py-12 md:py-20">
         <header className="mx-auto max-w-3xl">
           <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Changelog

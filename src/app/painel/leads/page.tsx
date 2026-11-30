@@ -43,7 +43,6 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
   return (
     <Main>
       <PageHeader
-        className="mb-6 md:mb-8"
         title="Leads"
         description="Interessados nos seus imóveis. Atualize status conforme conversa avança."
       />
@@ -64,7 +63,7 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
         ))}
       </FilterChipRow>
       {leads.length === 0 ? (
-        <Card className="mt-5 rounded-xl p-10 text-center">
+        <Card className="mt-5 p-10 text-center">
           <p className="text-sm font-medium">Nenhum lead nesse status</p>
           <p className="text-muted-foreground mt-1 text-xs">
             Assim que algum cliente entrar em contato pelos imóveis, aparece aqui.
@@ -74,7 +73,7 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
           </Button>
         </Card>
       ) : (
-        <Card className="mt-5 overflow-hidden rounded-xl p-0">
+        <Card className="mt-5 overflow-hidden p-0">
           <ul className="divide-y">
             {leads.map((lead, i) => {
               const prop = leadProperties[i] ?? null

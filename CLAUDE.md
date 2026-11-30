@@ -35,7 +35,7 @@ pnpm test        # vitest (unit, com catraca de cobertura)
 pnpm build
 ```
 
-Ambiente local (stack Supabase via Docker): `pnpm db:start` (sobe o stack + `db:migrate:local`) → `pnpm db:env` (grava `.env.local`) → `pnpm db:seed` → `pnpm dev` (porta 3003). O login Google não roda local; use o login de teste indicado pelo `db:seed`. Studio em http://127.0.0.1:54323. Suíte Postgres: `POSTGRES_URL=<stack local> pnpm test:integration:pg`; E2E: `pnpm test:e2e`.
+Ambiente local (stack Supabase via Docker): `pnpm db:start` (sobe o stack + `db:migrate:local`) → `pnpm db:env` (grava `.env.local`) → `pnpm db:seed` → `pnpm dev` (porta 3003). O login Google não roda local: com `ENABLE_TEST_AUTH=true` no `.env.local`, o botão "Entrar com Google" do `pnpm dev` entra como o usuário semeado (`DEV_USER` em `src/lib/dev-user.ts`, via `/api/e2e-signin`); com a rota desligada (404) cai no Google de verdade. Studio em http://127.0.0.1:54323. Suíte Postgres: `POSTGRES_URL=<stack local> pnpm test:integration:pg`; E2E: `pnpm test:e2e`.
 
 ## Backend (Supabase)
 

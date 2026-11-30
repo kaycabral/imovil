@@ -1,6 +1,7 @@
 'use client'
 
 import { PROPERTY_IMAGES_BUCKET, propertyImagePath } from '@/lib/supabase/storage'
+import { newId } from '@/lib/uuid'
 import { type PropertyImage } from '@/shared'
 import { getSupabaseBrowserClient } from '@cbrl/supabase/client'
 import { useState } from 'react'
@@ -52,7 +53,7 @@ export function usePropertyImages({ initialImages = [] }: { initialImages?: Prop
           toast.error(`${file.name}: máximo 5 MB.`)
           continue
         }
-        const path = propertyImagePath(userId, file.name, crypto.randomUUID())
+        const path = propertyImagePath(userId, file.name, newId())
         const { error } = await bucket.upload(path, file, { contentType: file.type })
         if (error) throw error
         uploaded.push({ path, src: bucket.getPublicUrl(path).data.publicUrl, alt: file.name })

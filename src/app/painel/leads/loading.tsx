@@ -4,7 +4,7 @@ import { Card, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 export default function LeadsLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-24" descriptionWidth="w-80" />
+      <PageHeaderSkeleton titleWidth="w-24" descriptionWidth="w-80" />
 
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-2 md:mx-0 md:flex-wrap md:px-0 md:py-0">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -12,7 +12,7 @@ export default function LeadsLoading() {
         ))}
       </div>
 
-      <Card className="mt-5 overflow-hidden rounded-2xl p-0">
+      <Card className="mt-5 overflow-hidden p-0">
         <div className="divide-y">
           {Array.from({ length: 5 }).map((_, i) => (
             <div

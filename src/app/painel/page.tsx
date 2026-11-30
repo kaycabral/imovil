@@ -29,7 +29,6 @@ export default async function DashboardOverviewPage() {
   return (
     <Main>
       <PageHeader
-        className="mb-6 md:mb-8"
         title="Painel"
         description={`${greeting} Aqui está o resumo do seu portfólio hoje.`}
       />
@@ -145,7 +144,7 @@ async function LeadsAwareDashboard({
               <Link href="/painel/leads">Ver todos →</Link>
             </Button>
           </div>
-          <Card className="overflow-hidden rounded-xl p-0">
+          <Card className="overflow-hidden p-0">
             <ul className="divide-y">
               {recentLeads.map((lead, i) => {
                 const prop = recentLeadProperties[i] ?? null
@@ -196,7 +195,7 @@ function PropertyGrid({ properties }: { properties: Property[] }) {
             href={`/imoveis/${p.slug}` as never}
             className="group focus-visible:ring-primary/50 block rounded-xl focus:outline-none focus-visible:ring-2"
           >
-            <Card className="group-hover:border-primary/40 overflow-hidden rounded-xl p-0 transition-colors">
+            <Card className="group-hover:border-primary/40 overflow-hidden p-0 transition-colors">
               <figure className="bg-muted relative aspect-[5/3] overflow-hidden">
                 {cover && (
                   <Image

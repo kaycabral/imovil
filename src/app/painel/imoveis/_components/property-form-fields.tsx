@@ -7,7 +7,7 @@ import { type FieldPath, type FieldValues, type UseFormReturn } from 'react-hook
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <Card className="rounded-xl p-0">
+    <Card className="p-0">
       <CardContent className="flex flex-col gap-4 p-5 md:p-6">
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         {children}

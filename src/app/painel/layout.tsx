@@ -1,4 +1,3 @@
-import { Footer } from '@/components/footer'
 import { getServerUser } from '@/lib/auth/server'
 import { getFeatures } from '@/lib/features'
 import type { Metadata } from 'next'
@@ -33,10 +32,7 @@ async function SignedIn({ children }: { children: React.ReactNode }) {
   const account = { name: user.name, email: user.email, avatarUrl: user.avatarUrl }
   return (
     <AppSidebar features={getFeatures()} account={account}>
-      <div className="flex min-h-full flex-col">
-        <div className="flex-1">{children}</div>
-        <Footer />
-      </div>
+      {children}
     </AppSidebar>
   )
 }

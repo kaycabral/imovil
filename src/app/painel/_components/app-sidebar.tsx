@@ -19,7 +19,7 @@ import {
   type NavSection,
   type SettingsAccount,
 } from '@cbrl/design'
-import { ChevronsUpDown, LogOut, Plus, Settings } from 'lucide-react'
+import { ChevronsUpDown, LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
@@ -85,13 +85,6 @@ export function AppSidebar({
         onOpen: () => {
           window.location.hash = settingsHash('conta')
         },
-      }}
-      // Nothing in the header: on desktop the app bar goes away (offcanvas).
-      primaryAction={{
-        href: '/painel/imoveis/novo',
-        label: 'Criar imóvel',
-        icon: Plus,
-        match: 'exact',
       }}
     >
       {children}
