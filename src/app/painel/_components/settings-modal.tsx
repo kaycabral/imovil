@@ -55,7 +55,14 @@ const SECTION_KEYS: readonly SectionKey[] = SECTIONS.map((s) => s.key)
 
 export const settingsHash = (section: SectionKey) => `#${SETTINGS_HASH}/${section}`
 
-export function SettingsModal({ account }: { account: SettingsAccount }) {
+export function SettingsModal({
+  account,
+  onSignOut,
+}: {
+  account: SettingsAccount
+  /** Phones: "Sair" at the end of the settings. */
+  onSignOut?: () => void
+}) {
   const { section, open, close } = useHashSection(SETTINGS_HASH, SECTION_KEYS)
   if (section === null) return null
 
@@ -67,6 +74,14 @@ export function SettingsModal({ account }: { account: SettingsAccount }) {
       sections={SECTIONS}
       value={section}
       onValueChange={open}
+      account={{
+        name: account.name,
+        secondary: account.email,
+        avatarUrl: account.avatarUrl,
+        section: 'conta',
+      }}
+      appearance="aparencia"
+      signOut={onSignOut ? { onSelect: onSignOut } : undefined}
     >
       {section === 'conta' && <AccountSettings account={account} />}
       {section === 'aparencia' && (
