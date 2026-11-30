@@ -12,7 +12,7 @@ export type NavItem = {
 const ALL_ITEMS: NavItem[] = [
   {
     href: '/painel',
-    label: 'Visão geral',
+    label: 'Painel',
     shortLabel: 'Início',
     icon: LayoutDashboard,
   },

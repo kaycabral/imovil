@@ -75,7 +75,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
             </FilterChip>
           ))}
         </FilterChipRow>
-        <Button asChild className="w-full md:w-auto">
+        <Button asChild className="max-md:hidden">
           <Link href={'/painel/imoveis/novo'}>
             <Plus className="size-4" />
             Criar imóvel

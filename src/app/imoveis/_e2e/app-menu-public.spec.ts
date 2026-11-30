@@ -12,7 +12,7 @@ test.describe('mobile sheet (logged out)', () => {
     const sheet = page.getByRole('dialog', { name: 'Menu' })
     await expect(sheet).toBeVisible()
     // Sem nav items quando deslogado — só o CTA Entrar no rodapé do sheet.
-    await expect(sheet.getByRole('link', { name: 'Visão geral' })).toHaveCount(0)
+    await expect(sheet.getByRole('link', { name: 'Painel' })).toHaveCount(0)
 
     // Click Entrar should redirect straight to the Google sign-in (no
     // intermediate dialog), coming back to the page the visitor was on.

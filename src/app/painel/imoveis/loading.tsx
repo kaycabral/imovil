@@ -12,7 +12,7 @@ export default function PropertiesListLoading() {
             <Skeleton key={i} className="h-7 w-20 rounded-full" />
           ))}
         </div>
-        <Skeleton className="h-9 w-full rounded-full md:w-36" />
+        <Skeleton className="h-9 w-36 rounded-full max-md:hidden" />
       </div>
 
       {/* Mobile */}

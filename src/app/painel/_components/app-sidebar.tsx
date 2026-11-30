@@ -43,6 +43,7 @@ export function AppSidebar({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const signOut = useSignOut()
   useSettingsShortcut()
 
   const sections: NavSection[] = [
@@ -75,6 +76,16 @@ export function AppSidebar({
         </SidebarMenu>
       }
       account={<AccountMenu account={account} />}
+      // Phones: the round initials open the settings straight away (Claude app).
+      mobileAccount={{
+        name: account.name,
+        secondary: account.email,
+        avatarUrl: account.avatarUrl,
+        label: 'Configurações',
+        onOpen: () => {
+          window.location.hash = settingsHash('conta')
+        },
+      }}
       // Nothing in the header: on desktop the app bar goes away (offcanvas).
       primaryAction={{
         href: '/painel/imoveis/novo',
@@ -84,7 +95,7 @@ export function AppSidebar({
       }}
     >
       {children}
-      <SettingsModal account={account} />
+      <SettingsModal account={account} onSignOut={() => void signOut()} />
     </AppShell>
   )
 }
