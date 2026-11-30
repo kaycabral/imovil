@@ -74,7 +74,6 @@ export default async function EditPropertyPage({ params }: PageProps) {
   return (
     <Main>
       <PageHeader
-        className="mb-6 md:mb-8"
         title="Editar imóvel"
         description="Atualize os dados e salve para refletir nos anúncios."
       />

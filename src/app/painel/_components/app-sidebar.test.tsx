@@ -38,12 +38,9 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks())
 
 describe('AppSidebar', () => {
-  it('leva "Criar imóvel" na barra lateral', () => {
+  it('não leva ação de criar no shell (fica na página de imóveis)', () => {
     renderShell()
-    expect(screen.getByRole('link', { name: 'Criar imóvel' })).toHaveAttribute(
-      'href',
-      '/painel/imoveis/novo',
-    )
+    expect(screen.queryByRole('link', { name: 'Criar imóvel' })).toBeNull()
   })
 
   it('Ctrl+, abre as configurações na conta', async () => {

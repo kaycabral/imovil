@@ -20,7 +20,6 @@ export default async function NewPropertyPage() {
   return (
     <Main>
       <PageHeader
-        className="mb-6 md:mb-8"
         title="Novo imóvel"
         description="Preencha os dados do imóvel. Ele entra como rascunho até você publicar."
       />

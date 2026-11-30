@@ -6,6 +6,7 @@
 
 import { imovilDb, localRuntimeUrl } from '@/db'
 import { imovilOwnerDb } from '@/db/owner'
+import { DEV_USER } from '@/lib/dev-user'
 import type { PropertyCreateInput } from '@/shared'
 import { readLocalSupabase } from '@cbrl/supabase/local'
 
@@ -19,11 +20,7 @@ Object.assign(process.env, {
   IMOVIL_DATABASE_URL: localRuntimeUrl(local.dbUrl),
 })
 
-const OWNER = {
-  email: 'corretor.dev@imovil.local',
-  password: 'imovil-dev-password',
-  displayName: 'Corretor Dev',
-}
+const OWNER = DEV_USER
 const PORT = 3003
 
 type Listing = Pick<
@@ -124,11 +121,8 @@ async function main(): Promise<void> {
     console.log(`  Listagem:     http://localhost:${PORT}/imoveis`)
     console.log(`  ${LISTINGS.length} imóveis publicados (apartment · house · studio · kitnet)`)
     console.log(line)
-    console.log('  Login local (Google não roda sem OAuth client): com ENABLE_TEST_AUTH=true')
-    console.log('  no .env.local, rode no console do navegador em localhost:3003:')
-    console.log(
-      `    await fetch('/api/e2e-signin', { method: 'POST', body: JSON.stringify({ email: '${OWNER.email}', password: '${OWNER.password}' }) })`,
-    )
+    console.log('  Login local: com ENABLE_TEST_AUTH=true no .env.local, o botão "Entrar com')
+    console.log(`  Google" do pnpm dev entra como ${OWNER.email} (via /api/e2e-signin).`)
     console.log(`  Studio:       ${local.apiUrl.replace('54321', '54323')}`)
     console.log(`${line}\n`)
   } catch (err) {

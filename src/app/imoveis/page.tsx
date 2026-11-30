@@ -27,12 +27,12 @@ type SearchParams = Promise<ListingFilters>
 // (filters in `searchParams`, published properties read per request).
 export default function ListingPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <main className="bg-background text-foreground flex min-h-screen flex-col">
+    <main className="flex flex-col">
       <Header>
         <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
         <AppMenu />
       </Header>
-      <Container size="xl" className="flex-1 px-4 py-5 md:px-6 md:py-8">
+      <Container size="xl" gutter="sm" className="flex-1 py-5 md:py-8">
         <Hero />
         <Suspense fallback={null}>
           <PublishedListing searchParams={searchParams} />

@@ -25,7 +25,7 @@ export function MetricCard({ label, value, hint, trend }: Props) {
   const trendColor = trend ? trendColorFor(trend.direction) : 'text-muted-foreground'
 
   return (
-    <Card className="rounded-xl">
+    <Card>
       <CardContent className="p-5">
         <p className="text-muted-foreground text-xs tracking-wider uppercase">{label}</p>
         <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">{value}</p>

@@ -29,6 +29,7 @@ const SECTIONS = [
   {
     key: 'conta',
     label: 'Conta',
+    mobileLabel: 'Perfil',
     icon: CircleUser,
     group: 'conta',
     keywords: ['perfil', 'nome', 'e-mail', 'email', 'foto', 'google'],
@@ -81,6 +82,8 @@ export function SettingsModal({
         section: 'conta',
       }}
       appearance="aparencia"
+      // Phones: the app's own sections sit under "App", as in the Claude app.
+      groupLabels={{ conta: 'Conta', imovil: 'App' }}
       signOut={onSignOut ? { onSelect: onSignOut } : undefined}
     >
       {section === 'conta' && <AccountSettings account={account} />}

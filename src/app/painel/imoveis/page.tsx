@@ -3,7 +3,7 @@ import { listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import type { Property, PropertyStatus } from '@/shared'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent, Main, PageHeader } from '@cbrl/design'
+import { Badge, Button, Card, CardContent, FloatingAction, Main, PageHeader } from '@cbrl/design'
 import { Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -56,7 +56,6 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
   return (
     <Main>
       <PageHeader
-        className="mb-6 md:mb-8"
         title="Meus imóveis"
         description={`${allProperties.length} imóveis no seu portfólio.`}
       />
@@ -82,6 +81,12 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
           </Link>
         </Button>
       </div>
+      {/* Phones: the create action as the DS floating pill; desktop keeps the button above. */}
+      <FloatingAction asChild>
+        <Link href="/painel/imoveis/novo">
+          <Plus /> Criar imóvel
+        </Link>
+      </FloatingAction>
 
       {properties.length === 0 ? (
         <EmptyState status={selected} />
@@ -95,7 +100,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
           </div>
 
           {/* Desktop large (≥ lg): table */}
-          <Card className="mt-5 hidden overflow-hidden rounded-xl p-0 lg:block">
+          <Card className="mt-5 hidden overflow-hidden p-0 lg:block">
             <table className="w-full table-fixed text-sm">
               <colgroup>
                 <col />
@@ -174,7 +179,7 @@ function MobilePropertyCard({ p, showLeads }: { p: Property; showLeads: boolean 
   const cover = p.images[0]
   const status = p.status
   return (
-    <Card className="overflow-hidden rounded-xl p-0">
+    <Card className="overflow-hidden p-0">
       <CardContent className="flex gap-3 p-3">
         <div className="bg-muted relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg">
           {cover && (
@@ -214,7 +219,7 @@ function MobilePropertyCard({ p, showLeads }: { p: Property; showLeads: boolean 
 function EmptyState({ status }: { status: 'todos' | PropertyStatus }) {
   const label = statusFilters.find((f) => f.value === status)?.label.toLowerCase() ?? status
   return (
-    <Card className="mt-5 rounded-xl p-10 text-center">
+    <Card className="mt-5 p-10 text-center">
       <p className="text-sm font-medium">Nenhum imóvel em {label}</p>
       <p className="text-muted-foreground mt-1 text-xs">
         Publique novos imóveis ou ajuste o filtro.

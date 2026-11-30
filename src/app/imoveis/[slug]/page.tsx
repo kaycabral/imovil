@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 // or the viewer streams in behind Suspense.
 export default function PropertyPage({ params }: PageProps) {
   return (
-    <main className="bg-background text-foreground flex min-h-screen flex-col">
+    <main className="flex flex-col">
       <Header>
         <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
         <AppMenu />

@@ -4,7 +4,7 @@ import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/des
 export default function PropertiesListLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-36" descriptionWidth="w-52" />
+      <PageHeaderSkeleton titleWidth="w-36" descriptionWidth="w-52" />
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
         <div className="flex flex-wrap gap-2">
@@ -18,7 +18,7 @@ export default function PropertiesListLoading() {
       {/* Mobile */}
       <div className="mt-5 grid grid-cols-1 gap-3 lg:hidden">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="overflow-hidden rounded-2xl p-0 shadow-none">
+          <Card key={i} className="overflow-hidden p-0">
             <CardContent className="flex gap-3 p-3">
               <Skeleton className="aspect-[4/3] w-28 shrink-0 rounded-lg" />
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -39,7 +39,7 @@ export default function PropertiesListLoading() {
       </div>
 
       {/* Desktop */}
-      <Card className="mt-5 hidden overflow-hidden rounded-2xl p-0 shadow-none lg:block">
+      <Card className="mt-5 hidden overflow-hidden p-0 lg:block">
         <div className="bg-secondary/50 flex gap-4 px-4 py-3">
           <Skeleton className="h-3 w-20" />
           <Skeleton className="h-3 w-16" />

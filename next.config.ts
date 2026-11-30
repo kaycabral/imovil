@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   typedRoutes: true,
+  // Keep the dev badge clear of the bottom-left sidebar account menu.
+  devIndicators: { position: 'bottom-right' },
   turbopack: {
     rules: {
       '*.css': {

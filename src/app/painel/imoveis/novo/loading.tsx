@@ -4,7 +4,7 @@ import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/des
 export default function NewPropertyLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-40" descriptionWidth="w-80" />
+      <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-80" />
 
       <div className="flex flex-col gap-6">
         {/* Anúncio: 2 selects lado a lado + título full + subtítulo + descrição */}
@@ -70,7 +70,7 @@ function FormSectionSkeleton({
   children: React.ReactNode
 }) {
   return (
-    <Card className="rounded-2xl p-0 shadow-none">
+    <Card className="p-0">
       <CardContent className="flex flex-col gap-4 p-5 md:p-6">
         <Skeleton className={`h-5 ${titleWidth}`} />
         {children}

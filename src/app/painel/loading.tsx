@@ -4,7 +4,7 @@ import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/des
 export default function DashboardOverviewLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-48" descriptionWidth="w-72" />
+      <PageHeaderSkeleton titleWidth="w-48" descriptionWidth="w-72" />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
@@ -20,7 +20,7 @@ export default function DashboardOverviewLoading() {
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className="overflow-hidden rounded-2xl p-0 shadow-none">
+              <Card key={i} className="overflow-hidden p-0">
                 <Skeleton className="aspect-[5/3] w-full rounded-none" />
                 <CardContent className="p-4">
                   <Skeleton className="h-3 w-32" />
@@ -41,7 +41,7 @@ export default function DashboardOverviewLoading() {
             <Skeleton className="h-5 w-32" />
             <Skeleton className="h-3 w-20" />
           </div>
-          <Card className="overflow-hidden rounded-2xl p-0">
+          <Card className="overflow-hidden p-0">
             <ul className="divide-y">
               {Array.from({ length: 5 }).map((_, i) => (
                 <li key={i} className="flex items-start gap-3 p-4">
@@ -66,7 +66,7 @@ export default function DashboardOverviewLoading() {
 function MetricCardSkeleton() {
   // Espelha MetricCard: p-5 + label text-xs + value text-3xl + trend/hint text-xs
   return (
-    <Card className="rounded-2xl shadow-none">
+    <Card>
       <CardContent className="p-5">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="mt-2 h-8 w-16" />
