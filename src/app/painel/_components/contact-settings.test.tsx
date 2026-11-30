@@ -2,7 +2,7 @@ import type { UpdateBrokerProfileResult } from '@/app/actions/profile'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ProfileForm } from './profile-form'
+import { ContactSettings } from './contact-settings'
 
 type Contact = { phone: string; creci: string }
 
@@ -17,14 +17,7 @@ vi.mock('sonner', () => ({
 }))
 
 function renderWith(initial = { phone: '', creci: '' }) {
-  render(
-    <ProfileForm
-      displayName="Juliana Prado"
-      email="juliana@example.com"
-      avatarUrl={null}
-      initialValues={initial}
-    />,
-  )
+  render(<ContactSettings initialValues={initial} />)
 }
 
 beforeEach(() => {
@@ -34,13 +27,7 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-describe('ProfileForm', () => {
-  it('mostra nome e email da conta Google', () => {
-    renderWith()
-    expect(screen.getByText('Juliana Prado')).toBeInTheDocument()
-    expect(screen.getByText('juliana@example.com')).toBeInTheDocument()
-  })
-
+describe('ContactSettings', () => {
   it('bloqueia save com celular menor que 10 dígitos', async () => {
     const user = userEvent.setup()
     renderWith()
@@ -77,7 +64,7 @@ describe('ProfileForm', () => {
       phone: '(92) 99999-0000',
       creci: 'CRECI-AM 1234-F',
     })
-    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Perfil atualizado.'))
+    await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Contato atualizado.'))
   })
 
   it('pré-popula com initialValues', () => {

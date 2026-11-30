@@ -1,9 +1,9 @@
-import { Card, CardContent, Container, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
+import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
 // Novo imóvel: 5 sections empilhadas (Anúncio, Localização, Valores, Características, Imagens).
 export default function NewPropertyLoading() {
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-40" descriptionWidth="w-80" />
 
       <div className="flex flex-col gap-6">
@@ -58,7 +58,7 @@ export default function NewPropertyLoading() {
           </div>
         </div>
       </div>
-    </Container>
+    </Main>
   )
 }
 

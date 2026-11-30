@@ -1,31 +1,24 @@
 import { Footer } from '@/components/footer'
 import { getServerUser } from '@/lib/auth/server'
+import { getFeatures } from '@/lib/features'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { Suspense } from 'react'
-import { Topbar } from './_components/topbar'
+import { AppSidebar } from './_components/app-sidebar'
 
 export const metadata: Metadata = {
   title: 'Painel do corretor — Imovil',
 }
 
-// The topbar and footer are the static shell. The session check and every
-// panel page (all per user) stream in behind Suspense.
+// The session check, the chrome (it shows who is signed in) and every panel
+// page (all per user) stream in behind Suspense.
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
-      <Topbar />
-      <div className="flex flex-1 flex-col">
-        <div className="flex-1">
-          <Suspense fallback={null}>
-            <SignedIn>{children}</SignedIn>
-          </Suspense>
-        </div>
-        <Footer />
-      </div>
-    </div>
+    <Suspense fallback={null}>
+      <SignedIn>{children}</SignedIn>
+    </Suspense>
   )
 }
 
@@ -37,5 +30,13 @@ async function SignedIn({ children }: { children: React.ReactNode }) {
     const next = (await headers()).get('x-pathname') ?? '/painel'
     redirect(`/imoveis?login=1&next=${encodeURIComponent(next)}`)
   }
-  return children
+  const account = { name: user.name, email: user.email, avatarUrl: user.avatarUrl }
+  return (
+    <AppSidebar features={getFeatures()} account={account}>
+      <div className="flex min-h-full flex-col">
+        <div className="flex-1">{children}</div>
+        <Footer />
+      </div>
+    </AppSidebar>
+  )
 }

@@ -6,7 +6,7 @@ import {
 import { getServerUser } from '@/lib/auth/server'
 import { getProfile, getPropertyById } from '@/lib/db'
 import { maskPostalCode } from '@cbrl/br/postal-code'
-import { Container, PageHeader } from '@cbrl/design'
+import { Main, PageHeader } from '@cbrl/design'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
@@ -72,13 +72,13 @@ export default async function EditPropertyPage({ params }: PageProps) {
   }
 
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeader
         className="mb-6 md:mb-8"
         title="Editar imóvel"
         description="Atualize os dados e salve para refletir nos anúncios."
       />
       <PropertyForm profile={profile} mode="edit" propertyId={property.id} initial={initial} />
-    </Container>
+    </Main>
   )
 }

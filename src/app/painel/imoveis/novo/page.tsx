@@ -1,6 +1,6 @@
 import { getServerUser } from '@/lib/auth/server'
 import { getProfile } from '@/lib/db'
-import { Container, PageHeader } from '@cbrl/design'
+import { Main, PageHeader } from '@cbrl/design'
 import type { Metadata } from 'next'
 import { PropertyForm, type PropertyFormProfile } from '../_components/property-form'
 
@@ -18,13 +18,13 @@ export default async function NewPropertyPage() {
   }
 
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeader
         className="mb-6 md:mb-8"
         title="Novo imóvel"
         description="Preencha os dados do imóvel. Ele entra como rascunho até você publicar."
       />
       <PropertyForm profile={profile} />
-    </Container>
+    </Main>
   )
 }

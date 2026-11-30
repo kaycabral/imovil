@@ -2,7 +2,7 @@ import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug, listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent, Container, PageHeader } from '@cbrl/design'
+import { Badge, Button, Card, CardContent, Main, PageHeader } from '@cbrl/design'
 import Image from 'next/image'
 import Link from 'next/link'
 import { MetricCard } from './_components/metric-card'
@@ -21,7 +21,7 @@ export default async function DashboardOverviewPage() {
   const recentProperties = properties.slice(0, 4)
 
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeader
         className="mb-6 md:mb-8"
         title="Visão geral"
@@ -36,7 +36,7 @@ export default async function DashboardOverviewPage() {
       ) : (
         <PropertiesOnlyDashboard properties={properties} recentProperties={recentProperties} />
       )}
-    </Container>
+    </Main>
   )
 }
 

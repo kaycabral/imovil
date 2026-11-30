@@ -26,12 +26,14 @@ import {
   SheetTrigger,
 } from '@cbrl/design'
 import type { LucideIcon } from 'lucide-react'
-import { ChevronDown, LogOut, Menu, Moon, Plus, Sun, User } from 'lucide-react'
+import { ChevronDown, LogOut, Menu, Plus, Settings } from 'lucide-react'
 import type { Route } from 'next'
-import { useTheme } from 'next-themes'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+
+// The settings modal lives in the painel (theme included, under "Aparência").
+const SETTINGS_HREF = '/painel#configuracoes/conta' as Route
 
 type PrimaryCta = {
   label: string
@@ -65,7 +67,6 @@ function DesktopCluster({ features, primaryCta }: { features: Features; primaryC
   return (
     <div className="hidden items-center gap-2 md:flex">
       {navItems.length > 0 && <DesktopNav navItems={navItems} />}
-      <ThemeToggleButton />
       <Button asChild>
         <Link href={primaryCta.href}>{primaryCta.label}</Link>
       </Button>
@@ -139,9 +140,9 @@ function AuthCluster() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={'/painel/perfil'}>
-            <User className="mr-2 size-4" />
-            Perfil
+          <Link href={SETTINGS_HREF}>
+            <Settings className="mr-2 size-4" />
+            Configurações
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => void signOut()}>
@@ -215,12 +216,9 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
             {user && (
               <li>
                 <SheetClose asChild>
-                  <Link
-                    href={'/painel/perfil'}
-                    className={mobileNavLinkClass(pathname.startsWith('/painel/perfil'))}
-                  >
-                    <User className="size-4" />
-                    Perfil
+                  <Link href={SETTINGS_HREF} className={mobileNavLinkClass(false)}>
+                    <Settings className="size-4" />
+                    Configurações
                   </Link>
                 </SheetClose>
               </li>
@@ -250,8 +248,7 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
               {signingIn ? 'Conectando…' : 'Entrar'}
             </Button>
           )}
-          <div className="flex items-center justify-between">
-            <ThemeToggleButton variant="labelled" />
+          <div className="flex items-center justify-end">
             {user && (
               <Button
                 variant="ghost"
@@ -270,41 +267,6 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
         </div>
       </SheetContent>
     </Sheet>
-  )
-}
-
-function ThemeToggleButton({ variant = 'icon' }: { variant?: 'icon' | 'labelled' }) {
-  const { resolvedTheme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-  const isDark = mounted && resolvedTheme === 'dark'
-  const Icon = isDark ? Sun : Moon
-  const label = isDark ? 'Tema claro' : 'Tema escuro'
-
-  if (variant === 'icon') {
-    return (
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={label}
-        onClick={() => setTheme(isDark ? 'light' : 'dark')}
-        className="hover:text-foreground hover:bg-muted rounded-full"
-      >
-        <Icon className="size-4" />
-      </Button>
-    )
-  }
-
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      className="text-muted-foreground hover:text-foreground -ml-2 gap-2 rounded-full"
-    >
-      <Icon className="size-4" />
-      {label}
-    </Button>
   )
 }
 

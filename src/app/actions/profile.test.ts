@@ -97,6 +97,6 @@ describe('updateBrokerProfile action', () => {
       phone: '(92) 99999-0000',
       creci: 'CRECI-AM 1234-F',
     })
-    expect(revalidatePath).toHaveBeenCalledWith('/painel/perfil')
+    expect(revalidatePath).toHaveBeenCalledWith('/painel')
   })
 })
