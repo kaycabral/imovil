@@ -1,6 +1,5 @@
 'use client'
 
-import { BrandLink } from '@/components/brand-link'
 import { useSignOut } from '@/hooks/use-sign-out'
 import type { Features } from '@/lib/features'
 import { getNavItems } from '@/lib/painel-nav'
@@ -62,12 +61,6 @@ export function AppSidebar({
 
   return (
     <AppShell
-      brand={
-        <BrandLink className="text-base font-bold tracking-tight">
-          Imovil
-          <span className="text-muted-foreground ml-1.5 text-xs font-medium">/ painel</span>
-        </BrandLink>
-      }
       sections={sections}
       pathname={pathname}
       navLabel="Painel"
@@ -93,7 +86,7 @@ export function AppSidebar({
   )
 }
 
-/** The primary action under the brand, like the Claude app's "new chat". */
+/** The primary action on top of the sidebar, like the Claude app's "new chat". */
 function PublishAction() {
   const { setOpenMobile } = useSidebar()
   return (
