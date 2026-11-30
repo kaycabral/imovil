@@ -30,7 +30,7 @@ export default async function DashboardOverviewPage() {
     <Main>
       <PageHeader
         className="mb-6 md:mb-8"
-        title="Visão geral"
+        title="Painel"
         description={`${greeting} Aqui está o resumo do seu portfólio hoje.`}
       />
       {features.leads ? (

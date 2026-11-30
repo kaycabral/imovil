@@ -1,6 +1,6 @@
 import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
-// Visão geral: 4 métricas + 4 cards de imóveis + lista de leads.
+// Painel: 4 métricas + 4 cards de imóveis + lista de leads.
 export default function DashboardOverviewLoading() {
   return (
     <Main>

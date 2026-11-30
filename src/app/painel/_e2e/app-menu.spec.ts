@@ -11,7 +11,7 @@ test.describe('mobile sheet', () => {
     await page.getByRole('button', { name: 'Alternar barra lateral' }).click()
 
     const nav = page.getByRole('navigation', { name: 'Painel' })
-    await expect(nav.getByRole('link', { name: 'Visão geral' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Painel' })).toBeVisible()
 
     await nav.getByRole('link', { name: 'Meus imóveis' }).click()
     await expect(page).toHaveURL(/\/painel\/imoveis$/)
