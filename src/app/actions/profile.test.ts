@@ -1,11 +1,13 @@
 import type { SessionUser } from '@cbrl/supabase'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { updateBrokerProfile } from './profile'
+import { loadBrokerContact, updateBrokerProfile } from './profile'
 
 const getServerUser = vi.fn<() => Promise<SessionUser | null>>()
 const updateProfileContact =
   vi.fn<(id: string, contact: { phone: string; creci: string }) => Promise<boolean>>()
 const revalidatePath = vi.fn<(path: string) => void>()
+const getProfile =
+  vi.fn<(viewerId: string, id: string) => Promise<{ phone?: string; creci?: string } | null>>()
 
 vi.mock('@/lib/auth/server', () => ({
   getServerUser: () => getServerUser(),
@@ -13,6 +15,7 @@ vi.mock('@/lib/auth/server', () => ({
 vi.mock('@/lib/db', () => ({
   updateProfileContact: (id: string, contact: { phone: string; creci: string }) =>
     updateProfileContact(id, contact),
+  getProfile: (viewerId: string, id: string) => getProfile(viewerId, id),
 }))
 vi.mock('next/cache', () => ({
   revalidatePath: (path: string) => revalidatePath(path),
@@ -98,5 +101,27 @@ describe('updateBrokerProfile action', () => {
       creci: 'CRECI-AM 1234-F',
     })
     expect(revalidatePath).toHaveBeenCalledWith('/painel')
+  })
+})
+
+describe('loadBrokerContact action', () => {
+  it('recusa sem sessão', async () => {
+    getServerUser.mockResolvedValue(null)
+    expect(await loadBrokerContact()).toEqual({
+      ok: false,
+      error: 'Sessão expirada — entre novamente.',
+    })
+  })
+
+  it('lê o contato do corretor logado, vazio quando ainda não preenchido', async () => {
+    getProfile.mockResolvedValueOnce({ phone: '5592999990000', creci: 'CRECI-1' })
+    expect(await loadBrokerContact()).toEqual({
+      ok: true,
+      data: { phone: '5592999990000', creci: 'CRECI-1' },
+    })
+    expect(getProfile).toHaveBeenCalledWith('u1', 'u1')
+
+    getProfile.mockResolvedValueOnce(null)
+    expect(await loadBrokerContact()).toEqual({ ok: true, data: { phone: '', creci: '' } })
   })
 })
