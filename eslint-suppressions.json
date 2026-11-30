@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "src/app/painel/_components/filter-chip.tsx": {
-    "@typescript-eslint/no-unsafe-type-assertion": {
-      "count": 1
-    }
-  },
   "src/app/painel/imoveis/_components/broker-contact-dialog.tsx": {
     "jsx-a11y/no-autofocus": {
       "count": 1
@@ -26,16 +21,6 @@
     }
   },
   "src/app/painel/imoveis/_components/property-status-menu.tsx": {
-    "@typescript-eslint/no-unsafe-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/app/painel/leads/page.tsx": {
-    "@typescript-eslint/no-unsafe-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/app/painel/page.tsx": {
     "@typescript-eslint/no-unsafe-type-assertion": {
       "count": 1
     }

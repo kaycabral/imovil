@@ -47,10 +47,7 @@ test('broker creates a new property as draft via the form', async ({ page, broke
   await page.getByRole('button', { name: 'Salvar como rascunho' }).click()
 
   await expect(page).toHaveURL(/\/painel\/imoveis$/)
-  // List page renders a mobile card and a desktop table for each row; only
-  // the viewport-appropriate one is displayed. filter({ visible: true })
-  // picks the one that's actually shown and avoids strict-mode duplicates.
-  await expect(page.getByText(title).filter({ visible: true })).toBeVisible()
+  await expect(page.getByText(title)).toBeVisible()
 
   // Sanity check no banco — garante que o imóvel foi criado pelo owner certo como draft.
   const created = (await listProperties(broker.id, { ownerId: broker.id })).filter(

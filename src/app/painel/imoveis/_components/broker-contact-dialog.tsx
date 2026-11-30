@@ -1,18 +1,7 @@
 'use client'
 
 import { maskBrazilPhone, normalizeBrazilPhone } from '@cbrl/br/phone'
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  Label,
-} from '@cbrl/design'
-import { Loader2 } from 'lucide-react'
+import { CreateDialog, Field, FieldError, FieldLabel, Input } from '@cbrl/design'
 import { useEffect, useState } from 'react'
 
 export function BrokerContactDialog({
@@ -61,53 +50,36 @@ export function BrokerContactDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Quase lá — precisamos do seu contato</DialogTitle>
-          <DialogDescription>
-            Esse é o número que os clientes interessados vão usar pra falar com você pelo WhatsApp.
-            Pedimos uma vez só — nos próximos imóveis, já fica salvo.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="broker-phone">Celular</Label>
-            <Input
-              id="broker-phone"
-              inputMode="tel"
-              placeholder="(92) 99000-0000"
-              value={phoneValue}
-              onChange={(e) => setPhoneValue(maskBrazilPhone(e.target.value))}
-              autoFocus
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="broker-creci">CRECI</Label>
-            <Input
-              id="broker-creci"
-              placeholder="CRECI-AM 0000-F"
-              value={creciValue}
-              onChange={(e) => setCreciValue(e.target.value)}
-            />
-          </div>
-          {error && <p className="text-destructive text-sm">{error}</p>}
-        </div>
-        <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={saving}
-          >
-            Cancelar
-          </Button>
-          <Button type="button" onClick={() => void handleConfirm()} disabled={saving}>
-            {saving && <Loader2 className="size-4 animate-spin" />}
-            Salvar e publicar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <CreateDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Quase lá — precisamos do seu contato"
+      description="Esse é o número que os clientes interessados vão usar pra falar com você pelo WhatsApp. Pedimos uma vez só — nos próximos imóveis, já fica salvo."
+      submitLabel="Salvar e publicar"
+      pending={saving}
+      onSubmit={() => void handleConfirm()}
+    >
+      <Field>
+        <FieldLabel htmlFor="broker-phone">Celular</FieldLabel>
+        <Input
+          id="broker-phone"
+          inputMode="tel"
+          placeholder="(92) 99000-0000"
+          value={phoneValue}
+          onChange={(e) => setPhoneValue(maskBrazilPhone(e.target.value))}
+          autoFocus
+        />
+      </Field>
+      <Field>
+        <FieldLabel htmlFor="broker-creci">CRECI</FieldLabel>
+        <Input
+          id="broker-creci"
+          placeholder="CRECI-AM 0000-F"
+          value={creciValue}
+          onChange={(e) => setCreciValue(e.target.value)}
+        />
+      </Field>
+      {error && <FieldError>{error}</FieldError>}
+    </CreateDialog>
   )
 }

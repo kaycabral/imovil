@@ -1,6 +1,7 @@
 import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
+import { ListSkeleton } from './_components/list-skeleton'
 
-// Painel: 4 métricas + 4 cards de imóveis + lista de leads.
+// Painel: 4 métricas + últimos imóveis + leads recentes (DS list rows).
 export default function DashboardOverviewLoading() {
   return (
     <Main>
@@ -14,49 +15,12 @@ export default function DashboardOverviewLoading() {
 
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section>
-          <div className="mb-4 flex items-baseline justify-between">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-3 w-20" />
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className="overflow-hidden p-0">
-                <Skeleton className="aspect-[5/3] w-full rounded-none" />
-                <CardContent className="p-4">
-                  <Skeleton className="h-3 w-32" />
-                  <Skeleton className="mt-1 h-4 w-full" />
-                  <Skeleton className="mt-1 h-4 w-3/4" />
-                  <div className="mt-2 flex items-baseline justify-between gap-2">
-                    <Skeleton className="h-5 w-20" />
-                    <Skeleton className="h-3 w-24" />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <Skeleton className="mb-4 h-5 w-40" />
+          <ListSkeleton count={4} />
         </section>
-
         <section>
-          <div className="mb-4 flex items-baseline justify-between">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-3 w-20" />
-          </div>
-          <Card className="overflow-hidden p-0">
-            <ul className="divide-y">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <li key={i} className="flex items-start gap-3 p-4">
-                  <Skeleton className="size-9 shrink-0 rounded-full" />
-                  <div className="flex-1 space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <Skeleton className="h-3.5 w-32" />
-                      <Skeleton className="h-4 w-12 rounded-full" />
-                    </div>
-                    <Skeleton className="h-3 w-full" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <Skeleton className="mb-4 h-5 w-32" />
+          <ListSkeleton />
         </section>
       </div>
     </Main>
@@ -64,10 +28,10 @@ export default function DashboardOverviewLoading() {
 }
 
 function MetricCardSkeleton() {
-  // Espelha MetricCard: p-5 + label text-xs + value text-3xl + trend/hint text-xs
+  // Mirrors MetricCard: label text-xs + value text-3xl + trend/hint text-xs.
   return (
     <Card>
-      <CardContent className="p-5">
+      <CardContent>
         <Skeleton className="h-3 w-24" />
         <Skeleton className="mt-2 h-8 w-16" />
         <div className="mt-3 flex items-baseline justify-between gap-2">

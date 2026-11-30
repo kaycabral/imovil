@@ -1,6 +1,7 @@
 import type { UpdateBrokerProfileResult } from '@/app/actions/profile'
 import type { CreatePropertyResult, UpdatePropertyResult } from '@/app/actions/properties'
 import type { PropertyCreateInput } from '@/shared'
+import type * as Design from '@cbrl/design'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,8 +24,17 @@ function parseDraft(raw: string): { values: { title: string } } {
   throw new Error('invalid draft shape')
 }
 
+const routerPush = vi.fn<(href: string) => void>()
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: (href: string) => routerPush(href), refresh: vi.fn() }),
+}))
+
+// Phones get the sheet editor; the DS decides "phone" from matchMedia, so the
+// specs drive it directly.
+let mobile = false
+vi.mock('@cbrl/design', async (importOriginal) => ({
+  ...(await importOriginal<typeof Design>()),
+  useIsMobile: () => mobile,
 }))
 
 type Contact = { phone: string; creci: string }
@@ -987,5 +997,33 @@ describe('PropertyForm — image upload', () => {
 
     await waitFor(() => expect(screen.queryByAltText('a.jpg')).not.toBeInTheDocument())
     expect(remove).toHaveBeenCalledWith(['uid-1/a.jpg'])
+  })
+})
+
+describe('PropertyForm — phone sheet', () => {
+  beforeEach(() => {
+    mobile = true
+    routerPush.mockClear()
+  })
+  afterEach(() => {
+    mobile = false
+  })
+
+  it('mostra a barra do sheet com ✕, título, limpar e ✓ no lugar do rodapé', () => {
+    render(<PropertyForm profile={profileWithPhone} />)
+
+    const dialog = screen.getByRole('dialog', { name: 'Novo imóvel' })
+    expect(dialog).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Salvar como rascunho' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Limpar rascunho' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
+  })
+
+  it('✕ volta para a lista de imóveis', async () => {
+    const user = userEvent.setup()
+    render(<PropertyForm profile={profileWithPhone} />)
+
+    await user.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(routerPush).toHaveBeenCalledWith('/painel/imoveis')
   })
 })
