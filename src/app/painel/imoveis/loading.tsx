@@ -1,12 +1,10 @@
-import { Container } from '@/components/container'
-import { Card, CardContent, Skeleton } from '@cbrl/design'
-import { PageHeaderSkeleton } from '../_components/page-header-skeleton'
+import { Card, CardContent, Container, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
 // Meus imóveis: filter chips + cards mobile / tabela desktop.
 export default function PropertiesListLoading() {
   return (
     <Container className="p-5 md:p-8">
-      <PageHeaderSkeleton titleWidth="w-36" descriptionWidth="w-52" />
+      <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-36" descriptionWidth="w-52" />
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
         <div className="flex flex-wrap gap-2">

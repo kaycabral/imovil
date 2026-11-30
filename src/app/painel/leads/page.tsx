@@ -1,13 +1,11 @@
-import { Container } from '@/components/container'
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import { whatsappUrl } from '@cbrl/br/phone'
-import { Badge, Button, Card, initials } from '@cbrl/design'
+import { Badge, Button, Card, Container, PageHeader, initials } from '@cbrl/design'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { FilterChip, FilterChipRow } from '../_components/filter-chip'
-import { PageHeader } from '../_components/page-header'
 import { countByStatus, leadStatusLabel, listLeads, type LeadStatus } from '../_data/leads'
 
 const statusOrder: LeadStatus[] = ['novo', 'em-contato', 'visita-agendada', 'fechado', 'descartado']
@@ -45,6 +43,7 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
   return (
     <Container className="p-5 md:p-8">
       <PageHeader
+        className="mb-6 md:mb-8"
         title="Leads"
         description="Interessados nos seus imóveis. Atualize status conforme conversa avança."
       />

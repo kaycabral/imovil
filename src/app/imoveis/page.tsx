@@ -1,12 +1,11 @@
 import { AppMenu } from '@/components/app-menu'
 import { BackendUnavailable } from '@/components/backend-unavailable'
 import { BrandLink } from '@/components/brand-link'
-import { Container } from '@/components/container'
 import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { listProperties } from '@/lib/db'
 import type { Property } from '@/shared'
-import { Button, Card } from '@cbrl/design'
+import { Button, Card, Container } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
 import { Search } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -33,7 +32,7 @@ export default function ListingPage({ searchParams }: { searchParams: SearchPara
         <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
         <AppMenu />
       </Header>
-      <Container width="wide" className="flex-1 px-4 py-5 md:px-6 md:py-8">
+      <Container size="xl" className="flex-1 px-4 py-5 md:px-6 md:py-8">
         <Hero />
         <Suspense fallback={null}>
           <PublishedListing searchParams={searchParams} />

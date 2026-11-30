@@ -1,12 +1,10 @@
-import { PageHeaderSkeleton } from '@/app/painel/_components/page-header-skeleton'
-import { Container } from '@/components/container'
-import { Card, CardContent, Skeleton } from '@cbrl/design'
+import { Card, CardContent, Container, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
 // Novo imóvel: 5 sections empilhadas (Anúncio, Localização, Valores, Características, Imagens).
 export default function NewPropertyLoading() {
   return (
     <Container className="p-5 md:p-8">
-      <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-80" />
+      <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-40" descriptionWidth="w-80" />
 
       <div className="flex flex-col gap-6">
         {/* Anúncio: 2 selects lado a lado + título full + subtítulo + descrição */}

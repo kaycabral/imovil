@@ -1,8 +1,7 @@
-import { Container } from '@/components/container'
 import { getServerUser } from '@/lib/auth/server'
 import { getProfile } from '@/lib/db'
+import { Container, PageHeader } from '@cbrl/design'
 import type { Metadata } from 'next'
-import { PageHeader } from '../_components/page-header'
 import { ProfileForm, type ProfileFormValues } from './_components/profile-form'
 
 export const metadata: Metadata = {
@@ -20,6 +19,7 @@ export default async function ProfilePage() {
   return (
     <Container className="p-5 md:p-8">
       <PageHeader
+        className="mb-6 md:mb-8"
         title="Perfil"
         description="Dados de contato usados nos seus anúncios. Nome e foto vêm da sua conta Google."
       />

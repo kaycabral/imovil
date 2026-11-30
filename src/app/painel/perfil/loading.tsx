@@ -1,12 +1,10 @@
-import { Container } from '@/components/container'
-import { Card, CardContent, Skeleton } from '@cbrl/design'
-import { PageHeaderSkeleton } from '../_components/page-header-skeleton'
+import { Card, CardContent, Container, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
 // Perfil: card de identidade (avatar + nome/email) + card de contato (2 inputs + botão).
 export default function ProfileLoading() {
   return (
     <Container className="p-5 md:p-8">
-      <PageHeaderSkeleton titleWidth="w-20" descriptionWidth="w-80" />
+      <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-20" descriptionWidth="w-80" />
 
       <div className="flex flex-col gap-6">
         <Card className="rounded-2xl p-0 shadow-none">
