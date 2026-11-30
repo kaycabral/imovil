@@ -13,7 +13,7 @@ test('broker edits a property title from the list menu', async ({ page, broker, 
   await page.goto('/painel/imoveis')
   // Row-scoped by the unique seeded title — other parallel tests' rows share
   // the list, so the Ações button can't be selected globally.
-  const row = page.getByRole('row').filter({ hasText: title })
+  const row = page.getByRole('listitem').filter({ hasText: title })
   await row.getByRole('button', { name: 'Ações do imóvel' }).click()
   await page.getByRole('menuitem', { name: 'Editar' }).click()
 
@@ -27,10 +27,7 @@ test('broker edits a property title from the list menu', async ({ page, broker, 
 
   await expect(page.getByText('Alterações salvas.')).toBeVisible()
   await expect(page).toHaveURL(/\/painel\/imoveis$/)
-  // List page renders a mobile card and a desktop table for each row; only
-  // the viewport-appropriate one is displayed. filter({ visible: true })
-  // picks the one that's actually shown and avoids strict-mode duplicates.
-  await expect(page.getByText(updatedTitle).filter({ visible: true })).toBeVisible()
+  await expect(page.getByText(updatedTitle)).toBeVisible()
 
   const stored = await getPropertyById(id, broker.id)
   expect(stored?.title).toBe(updatedTitle)

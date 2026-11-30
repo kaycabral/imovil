@@ -3,7 +3,17 @@
 import { updateBrokerProfile } from '@/app/actions/profile'
 import { createProperty, updateProperty } from '@/app/actions/properties'
 import { maskPostalCode, type PostalCodeAddress } from '@cbrl/br/postal-code'
-import { Button, Input, Skeleton } from '@cbrl/design'
+import {
+  AppBarButton,
+  Button,
+  Dialog,
+  DialogContent,
+  Input,
+  SHEET_DIALOG_CLASS,
+  SheetBar,
+  Skeleton,
+  useIsMobile,
+} from '@cbrl/design'
 import {
   Form,
   FormControl,
@@ -14,7 +24,7 @@ import {
   FormMessage,
 } from '@cbrl/design/form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, MapPin } from 'lucide-react'
+import { Eraser, Loader2, MapPin } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
@@ -49,7 +59,9 @@ export function PropertyForm({
   initial?: PropertyFormInitial
 }) {
   const router = useRouter()
+  const isMobile = useIsMobile()
   const isEdit = mode === 'edit'
+  const title = isEdit ? 'Editar imóvel' : 'Novo imóvel'
   const {
     images,
     setImages,
@@ -166,138 +178,201 @@ export function PropertyForm({
     if (pending) submitProperty(pending)
   }
 
-  return (
-    <Form {...form}>
-      <form onSubmit={(e) => void form.handleSubmit(onSubmit)(e)} className="flex flex-col gap-6">
-        {!isEdit && draftRestored.current && (
-          <p
-            role="status"
-            className="text-muted-foreground text-xs"
-            title="O rascunho fica salvo localmente neste navegador por até 7 dias e é apagado automaticamente quando você sai da conta."
-          >
-            Rascunho restaurado deste navegador.
-          </p>
-        )}
-        <PropertyAdSection form={form} />
+  const busy = submitting || uploading
 
-        <Section title="Localização">
+  const fields = (
+    <>
+      {!isEdit && draftRestored.current && (
+        <p
+          role="status"
+          className="text-muted-foreground text-xs"
+          title="O rascunho fica salvo localmente neste navegador por até 7 dias e é apagado automaticamente quando você sai da conta."
+        >
+          Rascunho restaurado deste navegador.
+        </p>
+      )}
+      <PropertyAdSection form={form} />
+
+      <Section title="Localização">
+        <FormField
+          control={form.control}
+          name="postalCode"
+          render={() => (
+            <FormItem>
+              <FormLabel>CEP</FormLabel>
+              <FormControl>
+                <Input
+                  inputMode="numeric"
+                  placeholder="00000-000"
+                  maxLength={9}
+                  className="md:max-w-[240px]"
+                  value={postalCodeInput}
+                  onChange={(e) => setPostalCodeInput(maskPostalCode(e.target.value))}
+                  disabled={lookingUpPostalCode}
+                />
+              </FormControl>
+              {!postalCodeResult && !lookingUpPostalCode && (
+                <FormDescription>
+                  Preenchemos rua, bairro, cidade e estado automaticamente.
+                </FormDescription>
+              )}
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {lookingUpPostalCode && (
+          <div className="md:max-w-[420px]">
+            <AddressSkeleton />
+          </div>
+        )}
+        {postalCodeResult && !lookingUpPostalCode && (
+          <div className="md:max-w-[420px]">
+            <AddressSummary data={postalCodeResult} />
+          </div>
+        )}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_minmax(0,220px)]">
           <FormField
             control={form.control}
-            name="postalCode"
-            render={() => (
+            name="transitLabel"
+            render={({ field }) => (
               <FormItem>
-                <FormLabel>CEP</FormLabel>
+                <FormLabel>Referência de transporte</FormLabel>
                 <FormControl>
-                  <Input
-                    inputMode="numeric"
-                    placeholder="00000-000"
-                    maxLength={9}
-                    className="md:max-w-[240px]"
-                    value={postalCodeInput}
-                    onChange={(e) => setPostalCodeInput(maskPostalCode(e.target.value))}
-                    disabled={lookingUpPostalCode}
-                  />
+                  <Input placeholder="Av. Djalma Batista" {...field} />
                 </FormControl>
-                {!postalCodeResult && !lookingUpPostalCode && (
-                  <FormDescription>
-                    Preenchemos rua, bairro, cidade e estado automaticamente.
-                  </FormDescription>
-                )}
                 <FormMessage />
               </FormItem>
             )}
           />
-          {lookingUpPostalCode && (
-            <div className="md:max-w-[420px]">
-              <AddressSkeleton />
-            </div>
-          )}
-          {postalCodeResult && !lookingUpPostalCode && (
-            <div className="md:max-w-[420px]">
-              <AddressSummary data={postalCodeResult} />
-            </div>
-          )}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_minmax(0,220px)]">
-            <FormField
-              control={form.control}
-              name="transitLabel"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Referência de transporte</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Av. Djalma Batista" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <NumberField form={form} name="transitDistanceMin" label="Distância (min a pé)" />
-          </div>
-        </Section>
-
-        <Section title="Valores e detalhes">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            <MoneyField
-              form={form}
-              name="price"
-              label={form.watch('deal') === 'sale' ? 'Valor de venda' : 'Valor do aluguel'}
-            />
-            <MoneyField form={form} name="condo" label="Condomínio" />
-            <MoneyField form={form} name="iptu" label="IPTU" />
-            <NumberField form={form} name="area" label="Área (m²)" />
-            <NumberField form={form} name="rooms" label="Quartos" />
-            <NumberField form={form} name="suites" label="Suítes" />
-            <NumberField form={form} name="parking" label="Vagas" />
-            <NumberField form={form} name="floor" label="Andar" optional />
-            <NumberField form={form} name="builtYear" label="Ano de construção" />
-          </div>
-        </Section>
-
-        <Section title="Características">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <SwitchField form={form} name="petFriendly" label="Aceita pet" />
-            <SwitchField form={form} name="furnished" label="Mobiliado" />
-          </div>
-        </Section>
-
-        <PropertyImagesSection
-          images={images}
-          uploading={uploading}
-          imageError={imageError}
-          handleFiles={handleFiles}
-          removeImage={removeImage}
-        />
-
-        <div className="flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">
-          {isEdit ? (
-            <div />
-          ) : (
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleClear}
-              disabled={submitting || uploading}
-              className="text-muted-foreground"
-            >
-              Limpar rascunho
-            </Button>
-          )}
-          <div className="flex flex-col-reverse gap-3 md:flex-row">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push('/painel/imoveis')}
-              disabled={submitting}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={submitting || uploading}>
-              {submitting && <Loader2 className="size-4 animate-spin" />}
-              {isEdit ? 'Salvar alterações' : 'Salvar como rascunho'}
-            </Button>
-          </div>
+          <NumberField form={form} name="transitDistanceMin" label="Distância (min a pé)" />
         </div>
-      </form>
+      </Section>
+
+      <Section title="Valores e detalhes">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          <MoneyField
+            form={form}
+            name="price"
+            label={form.watch('deal') === 'sale' ? 'Valor de venda' : 'Valor do aluguel'}
+          />
+          <MoneyField form={form} name="condo" label="Condomínio" />
+          <MoneyField form={form} name="iptu" label="IPTU" />
+          <NumberField form={form} name="area" label="Área (m²)" />
+          <NumberField form={form} name="rooms" label="Quartos" />
+          <NumberField form={form} name="suites" label="Suítes" />
+          <NumberField form={form} name="parking" label="Vagas" />
+          <NumberField form={form} name="floor" label="Andar" optional />
+          <NumberField form={form} name="builtYear" label="Ano de construção" />
+        </div>
+      </Section>
+
+      <Section title="Características">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <SwitchField form={form} name="petFriendly" label="Aceita pet" />
+          <SwitchField form={form} name="furnished" label="Mobiliado" />
+        </div>
+      </Section>
+
+      <PropertyImagesSection
+        images={images}
+        uploading={uploading}
+        imageError={imageError}
+        handleFiles={handleFiles}
+        removeImage={removeImage}
+      />
+    </>
+  )
+
+  const footer = (
+    <div className="flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">
+      {isEdit ? (
+        <div />
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={handleClear}
+          disabled={busy}
+          className="text-muted-foreground"
+        >
+          Limpar rascunho
+        </Button>
+      )}
+      <div className="flex flex-col-reverse gap-3 md:flex-row">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => router.push('/painel/imoveis')}
+          disabled={submitting}
+        >
+          Cancelar
+        </Button>
+        <Button type="submit" disabled={busy}>
+          {submitting && <Loader2 className="size-4 animate-spin" />}
+          {isEdit ? 'Salvar alterações' : 'Salvar como rascunho'}
+        </Button>
+      </div>
+    </div>
+  )
+
+  const formElement = (
+    <form
+      onSubmit={(e) => void form.handleSubmit(onSubmit)(e)}
+      className={isMobile ? 'flex min-h-0 flex-1 flex-col' : 'flex flex-col gap-6'}
+    >
+      {isMobile ? (
+        <>
+          <SheetBar
+            title={title}
+            description="Preencha os dados do imóvel."
+            closeLabel="Fechar"
+            onClose={() => router.push('/painel/imoveis')}
+            submitLabel={isEdit ? 'Salvar alterações' : 'Salvar como rascunho'}
+            submitDisabled={busy}
+            actions={
+              !isEdit && (
+                <AppBarButton
+                  type="button"
+                  aria-label="Limpar rascunho"
+                  onClick={handleClear}
+                  disabled={busy}
+                >
+                  <Eraser />
+                </AppBarButton>
+              )
+            }
+          />
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-8">
+            <div className="flex flex-col gap-6">{fields}</div>
+          </div>
+        </>
+      ) : (
+        <>
+          {fields}
+          {footer}
+        </>
+      )}
+    </form>
+  )
+
+  return (
+    <Form {...form}>
+      {isMobile ? (
+        // Phones: the editor as the Claude app's full-screen sheet; the route
+        // stays deep-linkable and closing it goes back to the list.
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) router.push('/painel/imoveis')
+          }}
+        >
+          <DialogContent showCloseButton={false} className={SHEET_DIALOG_CLASS}>
+            {formElement}
+          </DialogContent>
+        </Dialog>
+      ) : (
+        formElement
+      )}
       <BrokerContactDialog
         open={phoneDialogOpen}
         onOpenChange={(next) => {
