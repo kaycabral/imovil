@@ -1,9 +1,9 @@
-import { Card, CardContent, Container, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
+import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
 // Visão geral: 4 métricas + 4 cards de imóveis + lista de leads.
 export default function DashboardOverviewLoading() {
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-48" descriptionWidth="w-72" />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -59,7 +59,7 @@ export default function DashboardOverviewLoading() {
           </Card>
         </section>
       </div>
-    </Container>
+    </Main>
   )
 }
 

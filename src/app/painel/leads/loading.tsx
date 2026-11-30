@@ -1,9 +1,9 @@
-import { Card, Container, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
+import { Card, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
 // Leads: filtros + lista com avatar + nome + badge + texto + botão WhatsApp.
 export default function LeadsLoading() {
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeaderSkeleton className="mb-6 md:mb-8" titleWidth="w-24" descriptionWidth="w-80" />
 
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-2 md:mx-0 md:flex-wrap md:px-0 md:py-0">
@@ -36,6 +36,6 @@ export default function LeadsLoading() {
           ))}
         </div>
       </Card>
-    </Container>
+    </Main>
   )
 }

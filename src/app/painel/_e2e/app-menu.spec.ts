@@ -6,23 +6,22 @@ test.use({ authAsBroker: true })
 test.describe('mobile sheet', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('hamburger opens sheet and navigates via nav item', async ({ page }) => {
+  test('sidebar trigger opens the nav and navigates via nav item', async ({ page }) => {
     await page.goto('/painel')
-    await page.getByRole('button', { name: 'Abrir menu' }).click()
+    await page.getByRole('button', { name: 'Alternar barra lateral' }).click()
 
-    const sheet = page.getByRole('dialog', { name: 'Menu' })
-    await expect(sheet).toBeVisible()
-    await expect(sheet.getByRole('link', { name: 'Visão geral' })).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'Painel' })
+    await expect(nav.getByRole('link', { name: 'Visão geral' })).toBeVisible()
 
-    await sheet.getByRole('link', { name: 'Meus imóveis' }).click()
+    await nav.getByRole('link', { name: 'Meus imóveis' }).click()
     await expect(page).toHaveURL(/\/painel\/imoveis$/)
     await expect(page.getByRole('heading', { name: 'Meus imóveis' })).toBeVisible()
   })
 
-  test('sign out from sheet clears session', async ({ page }) => {
+  test('sign out from the header account menu clears session', async ({ page }) => {
     await page.goto('/painel')
-    await page.getByRole('button', { name: 'Abrir menu' }).click()
-    await page.getByRole('button', { name: 'Sair' }).click()
+    await page.getByRole('button', { name: 'Abrir menu da conta' }).click()
+    await page.getByRole('menuitem', { name: 'Sair' }).click()
 
     await expect(page).toHaveURL(/\/imoveis(\?|$)/)
 
@@ -33,7 +32,7 @@ test.describe('mobile sheet', () => {
   })
 })
 
-test.describe('desktop cluster', () => {
+test.describe('desktop sidebar', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
   test('inline pill navigates to listing', async ({ page }) => {

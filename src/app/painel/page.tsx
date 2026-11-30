@@ -2,13 +2,19 @@ import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug, listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent, Container, PageHeader } from '@cbrl/design'
+import { Badge, Button, Card, CardContent, Main, PageHeader } from '@cbrl/design'
 import Image from 'next/image'
 import Link from 'next/link'
+import { connection } from 'next/server'
 import { MetricCard } from './_components/metric-card'
 import { countByStatus, leadStatusLabel, listLeads, type LeadStatus } from './_data/leads'
 
 export default async function DashboardOverviewPage() {
+  // Per-request page: the session read below looks at the clock (token
+  // expiry). Under cacheComponents the page prerenders apart from the
+  // layout, so it opts into request time itself (Next's "Dynamic" fix for
+  // "unstable value Date.now() while prerendering").
+  await connection()
   const user = await getServerUser()
   const features = getFeatures()
   // `name` rides the DecodedIdToken index signature (`[key: string]: any`),
@@ -21,7 +27,7 @@ export default async function DashboardOverviewPage() {
   const recentProperties = properties.slice(0, 4)
 
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeader
         className="mb-6 md:mb-8"
         title="Visão geral"
@@ -36,7 +42,7 @@ export default async function DashboardOverviewPage() {
       ) : (
         <PropertiesOnlyDashboard properties={properties} recentProperties={recentProperties} />
       )}
-    </Container>
+    </Main>
   )
 }
 

@@ -3,7 +3,7 @@ import { listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import type { Property, PropertyStatus } from '@/shared'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent, Container, PageHeader } from '@cbrl/design'
+import { Badge, Button, Card, CardContent, Main, PageHeader } from '@cbrl/design'
 import { Plus } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -54,7 +54,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
   }, {})
 
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeader
         className="mb-6 md:mb-8"
         title="Meus imóveis"
@@ -78,7 +78,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
         <Button asChild className="w-full md:w-auto">
           <Link href={'/painel/imoveis/novo'}>
             <Plus className="size-4" />
-            Publicar imóvel
+            Criar imóvel
           </Link>
         </Button>
       </div>
@@ -166,7 +166,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
           </Card>
         </>
       )}
-    </Container>
+    </Main>
   )
 }
 

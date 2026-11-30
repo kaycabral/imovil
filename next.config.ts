@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The profile moved to the settings modal ("Contato"); keep old links working.
+  // An HTTP redirect keeps the fragment, which a streamed RSC redirect drops.
+  async redirects() {
+    return [
+      { source: '/painel/perfil', destination: '/painel#configuracoes/contato', permanent: false },
+    ]
+  },
   // Served by /api/health so a smoke test can check which commit is live.
   env: { NEXT_PUBLIC_COMMIT_SHA: commitSha() },
   // 127.0.0.1 (Playwright), <hostname>.local and the machine's LAN IPv4s.

@@ -2,7 +2,7 @@ import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import { whatsappUrl } from '@cbrl/br/phone'
-import { Badge, Button, Card, Container, PageHeader, initials } from '@cbrl/design'
+import { Badge, Button, Card, Main, PageHeader, initials } from '@cbrl/design'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { FilterChip, FilterChipRow } from '../_components/filter-chip'
@@ -41,7 +41,7 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
   )
 
   return (
-    <Container className="p-5 md:p-8">
+    <Main>
       <PageHeader
         className="mb-6 md:mb-8"
         title="Leads"
@@ -144,7 +144,7 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
           </ul>
         </Card>
       )}
-    </Container>
+    </Main>
   )
 }
 

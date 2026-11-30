@@ -1,7 +1,7 @@
 'use server'
 
 import { getServerUser } from '@/lib/auth/server'
-import { updateProfileContact } from '@/lib/db'
+import { getProfile, updateProfileContact } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
@@ -39,6 +39,21 @@ export async function updateBrokerProfile(input: unknown): Promise<UpdateBrokerP
   const saved = await updateProfileContact(user.id, { phone, creci })
   if (!saved) return { ok: false, error: 'Perfil não encontrado — entre novamente.' }
 
-  revalidatePath('/painel/perfil')
+  revalidatePath('/painel')
   return { ok: true }
+}
+
+export type BrokerContact = { phone: string; creci: string }
+export type LoadBrokerContactResult =
+  { ok: true; data: BrokerContact } | { ok: false; error: string }
+
+/**
+ * Reads the signed-in broker's contact for the settings modal (the URL
+ * fragment that opens it never reaches the server).
+ */
+export async function loadBrokerContact(): Promise<LoadBrokerContactResult> {
+  const user = await getServerUser()
+  if (!user) return { ok: false, error: 'Sessão expirada — entre novamente.' }
+  const profile = await getProfile(user.id, user.id)
+  return { ok: true, data: { phone: profile?.phone ?? '', creci: profile?.creci ?? '' } }
 }
