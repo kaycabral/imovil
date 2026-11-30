@@ -8,7 +8,6 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-  Button,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
@@ -17,7 +16,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   UserMenu,
-  useSidebar,
   type NavSection,
   type SettingsAccount,
 } from '@cbrl/design'
@@ -78,24 +76,16 @@ export function AppSidebar({
       }
       account={<AccountMenu account={account} />}
       // Nothing in the header: on desktop the app bar goes away (offcanvas).
-      sidebarAction={<PublishAction />}
+      primaryAction={{
+        href: '/painel/imoveis/novo',
+        label: 'Criar imóvel',
+        icon: Plus,
+        match: 'exact',
+      }}
     >
       {children}
       <SettingsModal account={account} />
     </AppShell>
-  )
-}
-
-/** The primary action on top of the sidebar, like the Claude app's "new chat". */
-function PublishAction() {
-  const { setOpenMobile } = useSidebar()
-  return (
-    <Button asChild className="w-full justify-start">
-      <Link href="/painel/imoveis/novo" onClick={() => setOpenMobile(false)}>
-        <Plus aria-hidden />
-        Publicar imóvel
-      </Link>
-    </Button>
   )
 }
 

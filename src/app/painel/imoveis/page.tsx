@@ -78,7 +78,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
         <Button asChild className="w-full md:w-auto">
           <Link href={'/painel/imoveis/novo'}>
             <Plus className="size-4" />
-            Publicar imóvel
+            Criar imóvel
           </Link>
         </Button>
       </div>

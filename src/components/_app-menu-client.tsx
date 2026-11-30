@@ -47,7 +47,7 @@ type Props = {
 }
 
 const DEFAULT_CTA: PrimaryCta = {
-  label: 'Publicar imóvel',
+  label: 'Criar imóvel',
   href: '/painel/imoveis/novo',
   icon: Plus,
 }
