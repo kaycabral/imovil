@@ -1,10 +1,14 @@
 import { AutoSignIn } from '@/components/auto-sign-in'
-import { WebAnalytics } from '@/components/web-analytics'
 import { siteUrl } from '@/lib/site-url'
 import { ThemeProvider, Toaster } from '@cbrl/design'
+import { WebAnalytics } from '@cbrl/next/analytics'
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
+
+// Private ids are replaced by the placeholder before a page view leaves the browser.
+// First match wins: static siblings before the dynamic rule.
+const ANALYTICS_REDACTED_ROUTES = ['/painel/imoveis/novo', '/painel/imoveis/[id]']
 
 const inter = Inter({
   variable: '--font-sans',
@@ -50,7 +54,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster />
         </ThemeProvider>
         {/* Only production deployments on Vercel serve the analytics endpoint. */}
-        {process.env.VERCEL_ENV === 'production' ? <WebAnalytics /> : null}
+        {process.env.VERCEL_ENV === 'production' ? (
+          <WebAnalytics redactRoutes={ANALYTICS_REDACTED_ROUTES} />
+        ) : null}
       </body>
     </html>
   )
