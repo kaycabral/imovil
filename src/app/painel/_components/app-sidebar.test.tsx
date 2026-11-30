@@ -38,6 +38,14 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks())
 
 describe('AppSidebar', () => {
+  it('leva "Publicar imóvel" na barra lateral', () => {
+    renderShell()
+    expect(screen.getByRole('link', { name: 'Publicar imóvel' })).toHaveAttribute(
+      'href',
+      '/painel/imoveis/novo',
+    )
+  })
+
   it('Ctrl+, abre as configurações na conta', async () => {
     renderShell()
     await userEvent.keyboard('{Control>},{/Control}')

@@ -8,7 +8,7 @@ test.describe('mobile sheet', () => {
 
   test('sidebar trigger opens the nav and navigates via nav item', async ({ page }) => {
     await page.goto('/painel')
-    await page.getByRole('button', { name: 'Toggle Sidebar' }).click()
+    await page.getByRole('button', { name: 'Alternar barra lateral' }).click()
 
     const nav = page.getByRole('navigation', { name: 'Painel' })
     await expect(nav.getByRole('link', { name: 'Visão geral' })).toBeVisible()
