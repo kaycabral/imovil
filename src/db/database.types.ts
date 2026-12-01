@@ -61,9 +61,6 @@ isOneToOne: false
           Functions: {
             "delete_own_account":
 { Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"delete_viewer_account":
-{ Args: Record<PropertyKey, never>; Returns: boolean
                            }
           }
           Enums: {

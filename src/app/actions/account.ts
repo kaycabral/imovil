@@ -15,7 +15,7 @@ const PAGE = 1000
  * Erases the signed-in user's account (LGPD): first their listing photos (the
  * `<userId>/` folder of the bucket, through the Storage API with their own
  * session — the policies allow only that folder), then the auth user, which
- * cascades to the profile and every listing (`delete_viewer_account()`), and
+ * cascades to the profile and every listing (`delete_own_account()`), and
  * finally the session cookies. The client then leaves for the home page.
  */
 export async function deleteAccount(): Promise<DeleteAccountResult> {
