@@ -1,6 +1,6 @@
 # ADR 0001 — Role de runtime do banco (privilégio mínimo)
 
-- **Status**: accepted
+- **Status**: superseded by [ADR 0002](0002-native-data-api.md)
 - **Date**: 2026-11-28
 - **Deciders**: kaycabral
 

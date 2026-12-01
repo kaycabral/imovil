@@ -1,6 +1,6 @@
 /**
- * Public bucket for listing photos (created by the `0001_auth_storage`
- * migration in `drizzle/`, which also limits size/type and scopes writes to
+ * Public bucket for listing photos (created by the `*_auth_storage`
+ * migration in `supabase/migrations/`, which also limits size/type and scopes writes to
  * `<auth.uid()>/…`).
  */
 export const PROPERTY_IMAGES_BUCKET = 'property-images'

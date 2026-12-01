@@ -3,7 +3,7 @@ import baseConfig from '@cbrl/eslint-config'
 export default [
   ...baseConfig,
   {
-    ignores: ['.husky/**'],
+    ignores: ['.husky/**', 'src/db/database.types.ts'],
   },
   // Server code logs through `@cbrl/log` (structured, PII-redacted, correlation
   // id); `@cbrl/log` is Node-only, so client code surfaces failures in the UI

@@ -42,9 +42,12 @@ vi.mock('@/lib/geocode', () => ({
   geocodeAddress: (q: never) => geocodeAddress(q),
 }))
 
+/** A Data API (PostgREST) unique violation: SQLSTATE in `code`, constraint in the message. */
 class UniqueViolation extends Error {
   readonly code = '23505'
-  readonly constraint = 'properties_slug_unique'
+  constructor() {
+    super('duplicate key value violates unique constraint "properties_slug_unique"')
+  }
 }
 
 function sessionUser(id: string): SessionUser {
@@ -230,7 +233,7 @@ describe('createProperty action', () => {
     const { createProperty } = await import('./properties')
     getServerUser.mockResolvedValue(sessionUser('u1'))
     insertProperty
-      .mockRejectedValueOnce(new UniqueViolation('duplicate key'))
+      .mockRejectedValueOnce(new UniqueViolation())
       .mockImplementationOnce((_ownerId, slug) => Promise.resolve({ id: 'new-id', slug }))
 
     const result = await createProperty(validInput())
@@ -243,7 +246,7 @@ describe('createProperty action', () => {
   it('desiste após 3 colisões de slug e propaga o erro', async () => {
     const { createProperty } = await import('./properties')
     getServerUser.mockResolvedValue(sessionUser('u1'))
-    insertProperty.mockRejectedValue(new UniqueViolation('duplicate key'))
+    insertProperty.mockRejectedValue(new UniqueViolation())
 
     await expect(createProperty(validInput())).rejects.toBeInstanceOf(UniqueViolation)
     expect(insertProperty).toHaveBeenCalledTimes(3)

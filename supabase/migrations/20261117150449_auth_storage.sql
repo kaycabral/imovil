@@ -19,15 +19,15 @@ BEGIN
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;
 END;
-$$;--> statement-breakpoint
+$$;
 
-REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;--> statement-breakpoint
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
 
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;--> statement-breakpoint
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();--> statement-breakpoint
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- 2. Public bucket for listing photos: anyone can read through the public URL;
 --    size and type limits are enforced by Storage itself.
@@ -36,23 +36,23 @@ VALUES ('property-images', 'property-images', true, 5242880, ARRAY['image/*'])
 ON CONFLICT (id) DO UPDATE
   SET public = EXCLUDED.public,
       file_size_limit = EXCLUDED.file_size_limit,
-      allowed_mime_types = EXCLUDED.allowed_mime_types;--> statement-breakpoint
+      allowed_mime_types = EXCLUDED.allowed_mime_types;
 
 -- 3. Writes only inside the caller's own folder: `<auth.uid()>/<file>`.
 --    SELECT is scoped the same way (needed by upsert/remove); public reads go
 --    through the public URL and do not need it.
 CREATE POLICY "property-images: owner can read own folder"
   ON storage.objects FOR SELECT TO authenticated
-  USING (bucket_id = 'property-images' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));--> statement-breakpoint
+  USING (bucket_id = 'property-images' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));
 
 CREATE POLICY "property-images: owner can upload to own folder"
   ON storage.objects FOR INSERT TO authenticated
-  WITH CHECK (bucket_id = 'property-images' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));--> statement-breakpoint
+  WITH CHECK (bucket_id = 'property-images' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));
 
 CREATE POLICY "property-images: owner can update own folder"
   ON storage.objects FOR UPDATE TO authenticated
   USING (bucket_id = 'property-images' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text))
-  WITH CHECK (bucket_id = 'property-images' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));--> statement-breakpoint
+  WITH CHECK (bucket_id = 'property-images' AND (storage.foldername(name))[1] = (SELECT auth.uid()::text));
 
 CREATE POLICY "property-images: owner can delete own folder"
   ON storage.objects FOR DELETE TO authenticated

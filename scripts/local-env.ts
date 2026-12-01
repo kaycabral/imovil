@@ -2,7 +2,6 @@
 // `.env.example` when missing), keeping every other line untouched. Run after
 // `pnpm db:start`: `pnpm db:env`.
 
-import { localRuntimeUrl } from '@/db'
 import { findSupabaseAppDir, readLocalSupabase, writeEnvLocal } from '@cbrl/supabase/local'
 
 const local = readLocalSupabase()
@@ -10,9 +9,6 @@ const target = writeEnvLocal(
   {
     NEXT_PUBLIC_SUPABASE_URL: local.apiUrl,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.publishableKey,
-    // The app runs as the runtime role; the owner URL is for drizzle-kit and seeds.
-    IMOVIL_DATABASE_URL: localRuntimeUrl(local.dbUrl),
-    POSTGRES_URL: local.dbUrl,
   },
   { appDir: findSupabaseAppDir() },
 )

@@ -1,4 +1,3 @@
-import { localRuntimeUrl } from '@/db/seed'
 import { readLocalSupabase } from '@cbrl/supabase/local'
 import { defineE2EConfig } from '@cbrl/testing/playwright'
 import { defineConfig } from '@playwright/test'
@@ -7,18 +6,15 @@ import { BASE_URL, E2E_PORT } from './e2e/constants'
 
 // E2E runs against the LOCAL Supabase stack (`pnpm db:start`). Its URL, keys and
 // database come from `supabase status`; setting them on process.env here makes
-// both the Next server and the Playwright workers (fixtures seed through
-// `@/db/owner` and the Supabase admin API) inherit them. The server connects as
-// the runtime role (`IMOVIL_DATABASE_URL`), like production.
+// both the Next server and the Playwright workers (fixtures seed through the
+// local secret key, `e2e/seed.ts`) inherit them. The app itself only gets the
+// public URL and publishable key, like production.
 const local = readLocalSupabase()
 const supabaseEnv = {
   NEXT_PUBLIC_SUPABASE_URL: local.apiUrl,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.publishableKey,
-  SUPABASE_SECRET_KEY: local.secretKey,
-  POSTGRES_URL: local.dbUrl,
-  IMOVIL_DATABASE_URL: localRuntimeUrl(local.dbUrl),
 }
-Object.assign(process.env, supabaseEnv)
+Object.assign(process.env, supabaseEnv, { SUPABASE_SECRET_KEY: local.secretKey })
 
 // Parallel-safe: no global wipe, and every seed gets a per-test-unique title
 // (see e2e/fixtures.ts), so workers sharing the local database never clobber

@@ -1,7 +1,8 @@
-export { imovilDb, withViewer, type ImovilDb, type ImovilExecutor } from './db'
+export type { ImovilClient, Tables } from './client'
+export type { Database } from './database.types'
 export { listReleases, type Release } from './queries/changelog'
 export {
-  deleteViewerAccount,
+  deleteOwnAccount,
   getProfile,
   updateProfileContact,
   type Profile,
@@ -18,14 +19,3 @@ export {
   type ListPropertiesOptions,
   type PropertyWrite,
 } from './queries/properties'
-export * as imovilSchema from './schema'
-export {
-  assertLocalDatabase,
-  enableLocalRuntimeLogin,
-  localRuntimeUrl,
-  seedProperty,
-  seedUser,
-  truncateImovilTables,
-  type SeedPropertyInput,
-  type SeedUserInput,
-} from './seed'

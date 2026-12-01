@@ -15,7 +15,7 @@ import {
   type PropertyCreateInput,
   type PropertyStatus,
 } from '@/shared'
-import { isUniqueViolation } from '@cbrl/pg'
+import { isUniqueViolation } from '@cbrl/supabase'
 import { revalidatePath } from 'next/cache'
 
 type BrokerGate = { ok: true } | { ok: false; error: string }

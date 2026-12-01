@@ -21,8 +21,8 @@ BEGIN
   DELETE FROM auth.users WHERE id = viewer;
   RETURN FOUND;
 END;
-$$;--> statement-breakpoint
+$$;
 
-REVOKE EXECUTE ON FUNCTION public.delete_viewer_account() FROM PUBLIC, anon, authenticated;--> statement-breakpoint
+REVOKE EXECUTE ON FUNCTION public.delete_viewer_account() FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.delete_viewer_account() TO imovil_app;
