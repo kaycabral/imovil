@@ -71,7 +71,7 @@ function PropertiesOnlyDashboard({
         <StatCard label="Imóveis publicados" value={properties.length} hint="na região de Manaus" />
         <StatCard label="Rascunhos" value={properties.filter((p) => p.status === 'draft').length} />
       </section>
-      <section className="mt-10">
+      <section>
         <SectionHeader title="Últimos imóveis" href="/painel/imoveis" />
         <RecentPropertyList properties={recentProperties} />
       </section>
@@ -124,7 +124,7 @@ async function LeadsAwareDashboard({
         />
       </section>
 
-      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section>
           <SectionHeader title="Últimos imóveis" href="/painel/imoveis" />
           <RecentPropertyList properties={recentProperties} />
