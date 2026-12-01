@@ -23,7 +23,7 @@ import { ChevronsUpDown, LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
-import { settingsHash, SettingsModal } from './settings-modal'
+import { openSettings, settingsHash, SettingsModal } from './settings-modal'
 
 /**
  * Chrome of the painel, the Claude-app layout from `@cbrl/design`: on desktop
@@ -83,7 +83,7 @@ export function AppSidebar({
         avatarUrl: account.avatarUrl,
         label: 'Configurações',
         onOpen: () => {
-          window.location.hash = settingsHash('conta')
+          openSettings('conta')
         },
       }}
     >
@@ -144,7 +144,7 @@ function useSettingsShortcut() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === ',' && (event.ctrlKey || event.metaKey)) {
         event.preventDefault()
-        window.location.hash = settingsHash('conta')
+        openSettings('conta')
       }
     }
     window.addEventListener('keydown', onKeyDown)

@@ -24,11 +24,7 @@ export function RecentPropertyList({ properties }: { properties: readonly Proper
       renderItem={(p) => ({
         leading: <PropertyCover p={p} />,
         title: p.title,
-        badge: (
-          <span className="max-md:hidden">
-            <PropertyStatusBadge status={p.status} />
-          </span>
-        ),
+        badge: <PropertyStatusBadge status={p.status} />,
         description: propertySummary(p),
         trailing: propertyPrice(p),
         href: `/imoveis/${p.slug}`,

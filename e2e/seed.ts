@@ -6,8 +6,10 @@ import {
   updateProfileContact,
 } from '@/db'
 import { imovilOwnerDb } from '@/db/owner'
+import { PROPERTY_IMAGES_BUCKET } from '@/lib/supabase/storage'
 import { propertyCreateSchema, type PropertyCreateInput, type PropertyStatus } from '@/shared'
 import { createClient } from '@supabase/supabase-js'
+import { sql } from 'drizzle-orm'
 
 /** Admin (secret-key) client for the LOCAL stack. Env set by playwright.config / seed script. */
 function adminClient() {
@@ -111,6 +113,34 @@ export async function seedProperty(input: SeedPropertyInput): Promise<SeededProp
     status: input.status ?? 'draft',
   })
   return { id, slug }
+}
+
+/** Puts a tiny image in the user's photo folder (as an upload would). */
+export async function seedPropertyImage(userId: string): Promise<void> {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+    'base64',
+  )
+  const { error } = await adminClient()
+    .storage.from(PROPERTY_IMAGES_BUCKET)
+    .upload(`${userId}/e2e.png`, png, { contentType: 'image/png', upsert: true })
+  if (error) throw error
+}
+
+/** What is left of a user: auth row, profile, listings and photos. */
+export async function userFootprint(userId: string) {
+  const { rows } = await imovilOwnerDb.db().execute<{
+    users: number
+    profiles: number
+    properties: number
+  }>(sql`
+    select
+      (select count(*)::int from auth.users where id = ${userId}) as users,
+      (select count(*)::int from public.profiles where id = ${userId}) as profiles,
+      (select count(*)::int from public.properties where owner_id = ${userId}) as properties`)
+  const { data, error } = await adminClient().storage.from(PROPERTY_IMAGES_BUCKET).list(userId)
+  if (error) throw error
+  return { ...rows[0], images: data.length }
 }
 
 export { getProfile, getPropertyById, listProperties }

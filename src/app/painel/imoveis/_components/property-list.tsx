@@ -21,17 +21,7 @@ export function PropertyCover({ p }: { p: Pick<Property, 'images'> }) {
   const cover = p.images[0]
   return (
     <ListItemMedia aria-hidden>
-      {cover ? (
-        <Image
-          src={cover.src}
-          alt=""
-          width={36}
-          height={36}
-          className="size-full rounded-lg object-cover"
-        />
-      ) : (
-        <Home />
-      )}
+      {cover ? <Image src={cover.src} alt="" width={36} height={36} /> : <Home />}
     </ListItemMedia>
   )
 }
@@ -54,12 +44,8 @@ export function PropertyList({
       renderItem={(p) => ({
         leading: <PropertyCover p={p} />,
         title: p.title,
-        // Phones: no room for the pill; the status leads the one-line description.
-        badge: (
-          <span className="max-md:hidden">
-            <PropertyStatusBadge status={p.status} />
-          </span>
-        ),
+        // Phones hide the pill (DS): the status leads the one-line description.
+        badge: <PropertyStatusBadge status={p.status} />,
         description: (
           <>
             <span className="md:hidden">{propertyStatusLabel[p.status]} · </span>

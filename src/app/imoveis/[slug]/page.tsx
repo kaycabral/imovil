@@ -93,7 +93,7 @@ async function PropertyContent({ params }: PageProps) {
   return (
     <>
       {showOwnerStatusNotice && <OwnerStatusBanner status={property.status} />}
-      <Container asChild className="flex-1 p-5 md:p-8">
+      <Container asChild gutter="md" className="flex-1 py-5 md:py-8">
         <article>
           <Breadcrumbs property={property} />
           <TitleBlock property={property} />
@@ -122,7 +122,7 @@ async function PropertyContent({ params }: PageProps) {
 
 function UnavailableContent() {
   return (
-    <Container className="flex-1 p-5 md:p-8">
+    <Container gutter="md" className="flex-1 py-5 md:py-8">
       <BackendUnavailable title="Não conseguimos carregar este imóvel agora" />
     </Container>
   )

@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   // An HTTP redirect keeps the fragment, which a streamed RSC redirect drops.
   async redirects() {
     return [
-      { source: '/painel/perfil', destination: '/painel#configuracoes/contato', permanent: false },
+      { source: '/painel/perfil', destination: '/painel#configuracoes/conta', permanent: false },
     ]
   },
   // Served by /api/health so a smoke test can check which commit is live.

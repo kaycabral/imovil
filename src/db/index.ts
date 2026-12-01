@@ -1,6 +1,11 @@
 export { imovilDb, withViewer, type ImovilDb, type ImovilExecutor } from './db'
 export { listReleases, type Release } from './queries/changelog'
-export { getProfile, updateProfileContact, type Profile } from './queries/profiles'
+export {
+  deleteViewerAccount,
+  getProfile,
+  updateProfileContact,
+  type Profile,
+} from './queries/profiles'
 export {
   getPropertyById,
   getPropertyBySlug,

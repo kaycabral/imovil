@@ -49,3 +49,16 @@ export async function updateProfileContact(
   )
   return rows.length > 0
 }
+
+/**
+ * Erases the account of the session user `viewerId` (LGPD): deletes the auth
+ * user, which cascades to the profile and every listing. Runs the
+ * `delete_viewer_account()` SECURITY DEFINER function, which only ever deletes
+ * the viewer itself. Returns false when the user no longer exists.
+ */
+export async function deleteViewerAccount(viewerId: string): Promise<boolean> {
+  const { rows } = await withViewer(viewerId, (tx) =>
+    tx.execute<{ deleted: boolean }>(sql`select public.delete_viewer_account() as deleted`),
+  )
+  return rows[0]?.deleted === true
+}
