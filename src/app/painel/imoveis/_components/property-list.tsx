@@ -6,6 +6,7 @@ import { formatBRLFromCents } from '@cbrl/br/money'
 import { type EmptyStateProps, List, ListItemMedia } from '@cbrl/design'
 import { Home } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { PropertyStatusMenu } from './property-status-menu'
 
 export function propertySummary(p: Pick<Property, 'neighborhood' | 'area' | 'rooms'>) {
@@ -40,6 +41,7 @@ export function PropertyList({
     <List<Property>
       items={properties}
       getKey={(p) => p.id}
+      linkComponent={Link}
       empty={empty}
       renderItem={(p) => ({
         leading: <PropertyCover p={p} />,
@@ -55,6 +57,9 @@ export function PropertyList({
         meta: showLeads ? '0 leads' : undefined,
         trailing: propertyPrice(p),
         actions: <PropertyStatusMenu id={p.id} status={p.status} slug={p.slug} />,
+        // Same as the dashboard's rows: the row opens the listing (a long press
+        // on a phone previews it); the ⋯ keeps its own actions.
+        href: `/imoveis/${p.slug}`,
       })}
     />
   )
