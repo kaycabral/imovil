@@ -18,7 +18,7 @@ test('broker edits phone and creci in Perfil (saved on blur)', async ({ page, br
   // Each field saves on its own blur: wait for both writes.
   await expect
     .poll(async () => {
-      const data = await getProfile(broker.id, broker.id)
+      const data = await getProfile(broker.id)
       return { phone: data?.phone, creci: data?.creci }
     })
     .toEqual({ phone: '(92) 98888-7777', creci: 'CRECI-AM 9876-F' })

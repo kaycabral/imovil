@@ -21,7 +21,7 @@ test('Perfil on desktop (1280px): contact rows, delete row, save on blur', async
   await settings.getByLabel('CRECI').fill('CRECI-AM 1280-F')
   await settings.getByLabel('Celular').click()
   await expect(page.getByText('Perfil atualizado.')).toBeVisible()
-  expect((await getProfile(broker.id, broker.id))?.creci).toBe('CRECI-AM 1280-F')
+  expect((await getProfile(broker.id))?.creci).toBe('CRECI-AM 1280-F')
 })
 
 test('Perfil on phone (390px): the ✓ saves, lit only when dirty', async ({ page, broker }) => {
@@ -36,11 +36,11 @@ test('Perfil on phone (390px): the ✓ saves, lit only when dirty', async ({ pag
   await page.getByLabel('CRECI').fill('CRECI-AM 390-F')
   await page.getByLabel('Celular').click()
   // Blur alone does not save on phones.
-  expect((await getProfile(broker.id, broker.id))?.creci).not.toBe('CRECI-AM 390-F')
+  expect((await getProfile(broker.id))?.creci).not.toBe('CRECI-AM 390-F')
   await expect(save).toBeEnabled()
   await save.click()
 
   await expect(page.getByText('Perfil atualizado.')).toBeVisible()
   await expect(save).toBeDisabled()
-  expect((await getProfile(broker.id, broker.id))?.creci).toBe('CRECI-AM 390-F')
+  expect((await getProfile(broker.id))?.creci).toBe('CRECI-AM 390-F')
 })

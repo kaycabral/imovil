@@ -1,9 +1,10 @@
-import { getPropertyVisibility } from '@/db/queries/properties'
+import { getPropertyVisibility, type Database, type ImovilClient } from '@/db'
 import { isPropertyNotFound, propertySlugFromPath } from '@/lib/proxy/property-gate'
 import { logger } from '@cbrl/log'
 import { supabasePublicConfig } from '@cbrl/supabase'
 import { updateSession } from '@cbrl/supabase/proxy'
 import { createServerClient } from '@supabase/ssr'
+import { createClient } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function proxy(request: NextRequest) {
@@ -16,9 +17,17 @@ export async function proxy(request: NextRequest) {
 
   const slug = propertySlugFromPath(request.nextUrl.pathname)
   if (slug === null) return response
+  const clients = dataClients(request)
   const notFound = await isPropertyNotFound(slug, {
-    lookup: getPropertyVisibility,
-    viewerId: () => viewerId(request),
+    lookup: async (key, viewer) => {
+      const db = viewer === null ? clients?.anonymous : clients?.session
+      return db ? getPropertyVisibility(db, key) : null
+    },
+    viewerId: async () => {
+      if (!clients) return null
+      const { data } = await clients.session.auth.getClaims()
+      return data?.claims.sub ?? null
+    },
   })
   if (!notFound) return response
   // Real 404 before the page streams (Cache Components sends the shell with a
@@ -31,18 +40,26 @@ export async function proxy(request: NextRequest) {
 }
 
 /**
- * The signed-in user id, read only for unpublished properties (the owner keeps
- * seeing drafts and paused listings). `updateSession` already refreshed the
- * cookies on `request`, so this only verifies the JWT.
+ * Data API clients for the 404 gate: an anonymous one, and one bound to the
+ * request cookies (`updateSession` already refreshed them) that reads as the
+ * signed-in user, so the owner keeps seeing drafts and paused listings. Null
+ * when Supabase is not configured: the page then keeps its own checks.
  */
-async function viewerId(request: NextRequest): Promise<string | null> {
+function dataClients(
+  request: NextRequest,
+): { anonymous: ImovilClient; session: ImovilClient } | null {
   const config = supabasePublicConfig()
   if (!config) return null
-  const supabase = createServerClient(config.url, config.key, {
-    cookies: { getAll: () => request.cookies.getAll(), setAll: () => {} },
-  })
-  const { data } = await supabase.auth.getClaims()
-  return data?.claims.sub ?? null
+  return {
+    anonymous: createClient<Database>(config.url, config.key, {
+      // No auth module at all: requests carry only the publishable key, and
+      // concurrent reads never wait on the session lock of a shared client.
+      accessToken: () => Promise.resolve(null),
+    }),
+    session: createServerClient<Database>(config.url, config.key, {
+      cookies: { getAll: () => request.cookies.getAll(), setAll: () => {} },
+    }),
+  }
 }
 
 export const config = {

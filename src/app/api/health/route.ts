@@ -1,4 +1,4 @@
-import { imovilDb } from '@/lib/db'
+import { pingDatabase } from '@/lib/db'
 import { logger } from '@cbrl/log'
 import { healthRoute } from '@cbrl/next/server'
 
@@ -6,6 +6,6 @@ import { healthRoute } from '@cbrl/next/server'
 // answers (uncached). Also the target of the daily Vercel Cron (vercel.json),
 // which keeps the Supabase Free project from pausing after 7 idle days.
 export const GET = healthRoute({
-  ping: imovilDb.ping,
+  ping: pingDatabase,
   onError: (error) => logger.error('health ping failed', { err: error }),
 })

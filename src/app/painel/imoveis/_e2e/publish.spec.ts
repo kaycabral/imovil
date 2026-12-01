@@ -3,11 +3,7 @@ import { getPropertyById } from '@e2e/seed'
 
 test.use({ authAsBroker: true })
 
-test('broker publishes a draft property from the list menu', async ({
-  page,
-  broker,
-  seedProperty,
-}) => {
+test('broker publishes a draft property from the list menu', async ({ page, seedProperty }) => {
   const { id, title } = await seedProperty({
     status: 'draft',
     overrides: { title: 'Draft a publicar' },
@@ -25,7 +21,7 @@ test('broker publishes a draft property from the list menu', async ({
   await expect(page.getByText('Imóvel publicado.')).toBeVisible()
   await expect(row.getByText('Publicado', { exact: true })).toBeVisible()
 
-  const stored = await getPropertyById(id, broker.id)
+  const stored = await getPropertyById(id)
   expect(stored?.status).toBe('published')
 
   // The filter menu writes the status to the URL: drafts no longer list it.

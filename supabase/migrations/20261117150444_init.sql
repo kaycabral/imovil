@@ -1,14 +1,14 @@
-CREATE TYPE "public"."property_deal" AS ENUM('rental', 'sale');--> statement-breakpoint
-CREATE TYPE "public"."property_kind" AS ENUM('apartment', 'studio', 'kitnet', 'house');--> statement-breakpoint
-CREATE TYPE "public"."property_status" AS ENUM('published', 'draft', 'paused');--> statement-breakpoint
+CREATE TYPE "public"."property_deal" AS ENUM('rental', 'sale');
+CREATE TYPE "public"."property_kind" AS ENUM('apartment', 'studio', 'kitnet', 'house');
+CREATE TYPE "public"."property_status" AS ENUM('published', 'draft', 'paused');
 CREATE TABLE "changelog" (
 	"tag_name" text PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
 	"body" text NOT NULL,
 	"published_at" timestamp with time zone
 );
---> statement-breakpoint
-ALTER TABLE "changelog" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "changelog" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "profiles" (
 	"id" uuid PRIMARY KEY NOT NULL,
 	"display_name" text,
@@ -18,8 +18,8 @@ CREATE TABLE "profiles" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
---> statement-breakpoint
-ALTER TABLE "profiles" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+
+ALTER TABLE "profiles" ENABLE ROW LEVEL SECURITY;
 CREATE TABLE "properties" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"owner_id" uuid NOT NULL,
@@ -63,9 +63,9 @@ CREATE TABLE "properties" (
 	CONSTRAINT "properties_state_uf" CHECK (char_length("properties"."state") = 2),
 	CONSTRAINT "properties_coords_pair" CHECK (("properties"."lat" IS NULL) = ("properties"."lng" IS NULL))
 );
---> statement-breakpoint
-ALTER TABLE "properties" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-ALTER TABLE "profiles" ADD CONSTRAINT "profiles_id_users_id_fk" FOREIGN KEY ("id") REFERENCES "auth"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "properties" ADD CONSTRAINT "properties_owner_id_profiles_id_fk" FOREIGN KEY ("owner_id") REFERENCES "public"."profiles"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE INDEX "properties_status_idx" ON "properties" USING btree ("status");--> statement-breakpoint
+
+ALTER TABLE "properties" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "profiles" ADD CONSTRAINT "profiles_id_users_id_fk" FOREIGN KEY ("id") REFERENCES "auth"."users"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "properties" ADD CONSTRAINT "properties_owner_id_profiles_id_fk" FOREIGN KEY ("owner_id") REFERENCES "public"."profiles"("id") ON DELETE cascade ON UPDATE no action;
+CREATE INDEX "properties_status_idx" ON "properties" USING btree ("status");
 CREATE INDEX "properties_owner_idx" ON "properties" USING btree ("owner_id");

@@ -1,6 +1,4 @@
-import { withViewer } from '@/db/db'
-import { changelog } from '@/db/schema'
-import { desc } from 'drizzle-orm'
+import type { ImovilClient } from '../client'
 
 export type Release = {
   tagName: string
@@ -9,9 +7,17 @@ export type Release = {
   publishedAt: string | null
 }
 
-export async function listReleases(limit: number): Promise<Release[]> {
-  const rows = await withViewer(null, (tx) =>
-    tx.select().from(changelog).orderBy(desc(changelog.publishedAt)).limit(limit),
-  )
-  return rows.map((r) => ({ ...r, publishedAt: r.publishedAt?.toISOString() ?? null }))
+export async function listReleases(db: ImovilClient, limit: number): Promise<Release[]> {
+  const { data, error } = await db
+    .from('changelog')
+    .select('tag_name, name, body, published_at')
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .limit(limit)
+  if (error) throw error
+  return data.map((r) => ({
+    tagName: r.tag_name,
+    name: r.name,
+    body: r.body,
+    publishedAt: r.published_at,
+  }))
 }

@@ -21,22 +21,22 @@ export default defineConfig({
     // inlining it lets `vi.mock('@cbrl/log')` reach that import too.
     server: { deps: { inline: ['@cbrl/next'] } },
     include: ['src/**/*.test.{ts,tsx}'],
-    // The Postgres suite needs the local Supabase stack: `vitest.pg.config.ts`.
-    exclude: [...configDefaults.exclude, 'src/**/*.pg.test.ts'],
+    // The Data API suite needs the local Supabase stack: `vitest.db.config.ts`.
+    exclude: [...configDefaults.exclude, 'src/**/*.db.test.ts'],
     // Unit-coverage ratchet (autoUpdate = one-way, só sobe). O seed honesto é
     // gravado pelo primeiro run com --coverage; piso anti-regressão depois.
     // Rebaixado uma vez ao adotar os pacotes @cbrl/*: o código bem testado que
     // saiu do app (auth, BR utils, safeNext, readBackend) leva os testes junto pro toolkit.
     coverage: {
       ...coverageBase(),
-      // `src/db` is proven by the Postgres suite (`vitest.pg.config.ts`), not by
-      // this one: counting its queries here would only dilute the ratchet.
+      // `src/db` is proven against the local stack (`vitest.db.config.ts` and the
+      // pgTAP suite), not by this one: counting it here would dilute the ratchet.
       exclude: [...coverageBase().exclude, 'src/db/**'],
       thresholds: {
-        statements: 72.24,
-        branches: 66.38,
-        functions: 67.05,
-        lines: 73.56,
+        statements: 73.01,
+        branches: 66.86,
+        functions: 68.61,
+        lines: 74.32,
         autoUpdate: true,
       },
     },
