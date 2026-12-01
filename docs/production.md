@@ -45,7 +45,7 @@ Runbook do ambiente de produção do imovil: o que roda onde, como mudança cheg
 - Ruleset `protect-main`: toda mudança via PR, com o check `CI passed` obrigatório e a branch atualizada (é o que permite ao `provenance` não re-rodar os checks na `main`).
 - Environment `production`, restrito à branch `main`.
 - Variável do repo `SUPABASE_PROJECT_REF` (`renfwouziiphqrpfleaw`).
-- Secret do environment `SUPABASE_ACCESS_TOKEN`: token do Supabase com escopo só neste projeto (`database_write`, `database_pooling_config_read`, `projects_read`, `branching_production_read`), expirando em até um ano. Sem senha de banco: o CLI cria uma role de login temporária a cada run.
+- Secret do environment `SUPABASE_ACCESS_TOKEN`: token do Supabase com escopo só neste projeto: Database (leitura e escrita); Project settings, Database config e **Connection pooling** (só leitura; sem esta o CLI não acha a rota IPv4 e o migrate falha), expirando em até um ano. Sem senha de banco: o CLI cria uma role de login temporária a cada run.
 
 ### Vercel
 
@@ -62,14 +62,6 @@ Runbook do ambiente de produção do imovil: o que roda onde, como mudança cheg
 - Providers: Google ligado; Email desligado.
 - Google Cloud (OAuth client _Web_ de produção): origin `https://imovil.vercel.app`; redirect URI `https://<ref>.supabase.co/auth/v1/callback`.
 
-## Migração para o Data API (uma vez, dez/2026)
+## Migração para o Data API (dez/2026, concluída)
 
-Antes do primeiro `main` com `supabase/migrations/`, o histórico do Supabase CLI precisa reconhecer as migrations que o Drizzle já aplicou (senão o `db push` tentaria recriá-las):
-
-```bash
-pnpm exec supabase migration repair --status applied \
-  20261117150444 20261117150449 20261128140221 20261130234829 \
-  --remote=renfwouziiphqrpfleaw
-```
-
-Depois do deploy, uma migration de contract remove `imovil_app`, suas policies, `delete_viewer_account()` e o schema `drizzle`; aí se apagam `IMOVIL_DATABASE_URL` da Vercel e `POSTGRES_URL_NON_POOLING` do GitHub.
+O histórico do Supabase CLI foi alinhado uma vez com as 4 migrations que o Drizzle tinha aplicado (`20261117150444` … `20261130234829`), e a migration de contract `20261201170000` removeu `imovil_app`, suas policies, `delete_viewer_account()` e o schema `drizzle`.

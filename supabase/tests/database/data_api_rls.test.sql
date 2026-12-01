@@ -1,7 +1,7 @@
 -- Data API access rules (migration 20261201120000_data_api): what `anon` and
 -- `authenticated` can read and write, row by row and column by column.
 BEGIN;
-SELECT plan(24);
+SELECT plan(27);
 
 -- Fixtures, as the owner: two brokers, A with a published and a draft listing,
 -- B with nothing published.
@@ -107,6 +107,11 @@ SELECT results_eq(
   $$ SELECT (SELECT count(*)::int FROM auth.users WHERE id IN ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b')),
             (SELECT count(*)::int FROM public.properties WHERE owner_id IN ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b')) $$,
   $$ VALUES (1, 2) $$, 'erasure removed only B and cascaded to B''s listings');
+
+-- legacy direct-connection access is gone -----------------------------------
+SELECT hasnt_role('imovil_app', 'no runtime role with a database password');
+SELECT hasnt_function('public', 'delete_viewer_account', 'no viewer_id-based erasure');
+SELECT hasnt_schema('drizzle', 'no Drizzle migration ledger');
 
 SELECT * FROM finish();
 ROLLBACK;
