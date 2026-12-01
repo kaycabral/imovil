@@ -1001,12 +1001,16 @@ describe('PropertyForm — image upload', () => {
 })
 
 describe('PropertyForm — phone sheet', () => {
+  // The DS RoutedEditorSheet reads the viewport itself, so set a phone width too.
+  const desktopWidth = window.innerWidth
   beforeEach(() => {
     mobile = true
+    window.innerWidth = 390
     routerPush.mockClear()
   })
   afterEach(() => {
     mobile = false
+    window.innerWidth = desktopWidth
   })
 
   it('mostra a barra do sheet com ✕, título, limpar e ✓ no lugar do rodapé', () => {

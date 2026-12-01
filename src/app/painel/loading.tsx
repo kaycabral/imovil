@@ -12,7 +12,7 @@ export default function DashboardOverviewLoading() {
         ))}
       </section>
 
-      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section>
           <Skeleton className="mb-4 h-5 w-40" />
           <ListSkeleton rows={4} leading />

@@ -3,17 +3,7 @@
 import { updateBrokerProfile } from '@/app/actions/profile'
 import { createProperty, updateProperty } from '@/app/actions/properties'
 import { maskPostalCode, type PostalCodeAddress } from '@cbrl/br/postal-code'
-import {
-  AppBarButton,
-  Button,
-  Dialog,
-  DialogContent,
-  Input,
-  SHEET_DIALOG_CLASS,
-  SheetBar,
-  Skeleton,
-  useIsMobile,
-} from '@cbrl/design'
+import { AppBarButton, Button, Input, RoutedEditorSheet, Skeleton, useIsMobile } from '@cbrl/design'
 import {
   Form,
   FormControl,
@@ -44,6 +34,8 @@ import { usePropertyImages } from '../_hooks/use-property-images'
 import { BrokerContactDialog } from './broker-contact-dialog'
 import { MoneyField, NumberField, Section, SwitchField } from './property-form-fields'
 import { PropertyAdSection, PropertyImagesSection } from './property-form-sections'
+
+const FORM_ID = 'property-form'
 
 export type { PropertyFormInitial, PropertyFormMode, PropertyFormProfile }
 
@@ -317,62 +309,43 @@ export function PropertyForm({
 
   const formElement = (
     <form
+      id={FORM_ID}
       onSubmit={(e) => void form.handleSubmit(onSubmit)(e)}
-      className={isMobile ? 'flex min-h-0 flex-1 flex-col' : 'flex flex-col gap-6'}
+      className={isMobile ? 'flex flex-col gap-6 px-4 pt-2 pb-8' : 'flex flex-col gap-6'}
     >
-      {isMobile ? (
-        <>
-          <SheetBar
-            title={title}
-            description="Preencha os dados do imóvel."
-            closeLabel="Fechar"
-            onClose={() => router.push('/painel/imoveis')}
-            submitLabel={isEdit ? 'Salvar alterações' : 'Salvar como rascunho'}
-            submitDisabled={busy}
-            actions={
-              !isEdit && (
-                <AppBarButton
-                  type="button"
-                  aria-label="Limpar rascunho"
-                  onClick={handleClear}
-                  disabled={busy}
-                >
-                  <Eraser />
-                </AppBarButton>
-              )
-            }
-          />
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-8">
-            <div className="flex flex-col gap-6">{fields}</div>
-          </div>
-        </>
-      ) : (
-        <>
-          {fields}
-          {footer}
-        </>
-      )}
+      {fields}
+      {!isMobile && footer}
     </form>
   )
 
   return (
     <Form {...form}>
-      {isMobile ? (
-        // Phones: the editor as the Claude app's full-screen sheet; the route
-        // stays deep-linkable and closing it goes back to the list.
-        <Dialog
-          open
-          onOpenChange={(open) => {
-            if (!open) router.push('/painel/imoveis')
-          }}
-        >
-          <DialogContent showCloseButton={false} className={SHEET_DIALOG_CLASS}>
-            {formElement}
-          </DialogContent>
-        </Dialog>
-      ) : (
-        formElement
-      )}
+      {/* Phones: the DS full-screen editor sheet over the list (✕ back to the
+          list, ✓ submits the form); larger screens render the page as is. */}
+      <RoutedEditorSheet
+        title={title}
+        closeLabel="Fechar"
+        onClose={() => router.push('/painel/imoveis')}
+        submit={{
+          label: isEdit ? 'Salvar alterações' : 'Salvar como rascunho',
+          disabled: busy,
+          form: FORM_ID,
+        }}
+        actions={
+          !isEdit && (
+            <AppBarButton
+              type="button"
+              aria-label="Limpar rascunho"
+              onClick={handleClear}
+              disabled={busy}
+            >
+              <Eraser />
+            </AppBarButton>
+          )
+        }
+      >
+        {formElement}
+      </RoutedEditorSheet>
       <BrokerContactDialog
         open={phoneDialogOpen}
         onOpenChange={(next) => {
