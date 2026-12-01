@@ -1,5 +1,5 @@
 import type { LoadBrokerContactResult } from '@/app/actions/profile'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppSidebar } from './app-sidebar'
@@ -11,7 +11,14 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/painel' }))
 const loadBrokerContact = vi.fn<() => Promise<LoadBrokerContactResult>>()
 vi.mock('@/app/actions/profile', () => ({
   loadBrokerContact: () => loadBrokerContact(),
-  updateBrokerProfile: vi.fn(),
+  updateBrokerProfile: () => Promise.resolve({ ok: true }),
+}))
+
+const deleteAccount = vi.fn<() => Promise<{ ok: true } | { ok: false; error: string }>>()
+vi.mock('@/app/actions/account', () => ({ deleteAccount: () => deleteAccount() }))
+const clearAllDrafts = vi.fn<() => void>()
+vi.mock('@/app/painel/imoveis/_hooks/property-draft-storage', () => ({
+  clearAllDrafts: () => clearAllDrafts(),
 }))
 
 const account = { name: 'Juliana Prado', email: 'juliana@example.com', avatarUrl: null }
@@ -33,6 +40,7 @@ function goTo(hash: string) {
 
 beforeEach(() => {
   signOut.mockResolvedValue()
+  loadBrokerContact.mockResolvedValue({ ok: true, data: { phone: '', creci: '' } })
   window.history.replaceState(null, '', '/painel')
 })
 afterEach(() => vi.resetAllMocks())
@@ -62,27 +70,52 @@ describe('AppSidebar', () => {
     expect(signOut).toHaveBeenCalledTimes(1)
   })
 
-  it('a seção Contato carrega o contato do corretor', async () => {
+  it('o Perfil traz o contato do corretor nas linhas da conta', async () => {
     loadBrokerContact.mockResolvedValue({
       ok: true,
       data: { phone: '(92) 99999-0000', creci: 'CRECI-AM 1' },
     })
     renderShell()
-    goTo('#configuracoes/contato')
+    goTo('#configuracoes/conta')
 
     expect(await screen.findByLabelText('Celular')).toHaveValue('(92) 99999-0000')
     expect(screen.getByLabelText('CRECI')).toHaveValue('CRECI-AM 1')
   })
 
-  it('a seção Contato mostra o erro e tenta de novo', async () => {
+  it('o link antigo da seção Contato abre a conta', async () => {
+    loadBrokerContact.mockResolvedValue({ ok: true, data: { phone: '', creci: '' } })
+    renderShell()
+    goTo('#configuracoes/contato')
+
+    expect(await screen.findByLabelText('CRECI')).toBeInTheDocument()
+    expect(window.location.hash).toBe('#configuracoes/conta')
+  })
+
+  it('o Perfil mostra o erro do contato e tenta de novo', async () => {
     const user = userEvent.setup()
     loadBrokerContact.mockResolvedValueOnce({ ok: false, error: 'Falhou.' })
     loadBrokerContact.mockResolvedValueOnce({ ok: true, data: { phone: '', creci: '' } })
     renderShell()
-    goTo('#configuracoes/contato')
+    goTo('#configuracoes/conta')
 
     await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
     expect(await screen.findByLabelText('CRECI')).toBeInTheDocument()
     expect(loadBrokerContact).toHaveBeenCalledTimes(2)
+  })
+
+  it('excluir conta pede confirmação e mostra o erro da action', async () => {
+    const user = userEvent.setup()
+    loadBrokerContact.mockResolvedValue({ ok: true, data: { phone: '', creci: '' } })
+    deleteAccount.mockResolvedValue({ ok: false, error: 'Não deu.' })
+    renderShell()
+    goTo('#configuracoes/conta')
+
+    await user.click(await screen.findByRole('button', { name: 'Excluir conta' }))
+    const confirm = await screen.findByRole('alertdialog')
+    await user.click(within(confirm).getByRole('button', { name: 'Excluir conta' }))
+
+    expect(deleteAccount).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText('Não deu.')).toBeInTheDocument()
+    expect(clearAllDrafts).not.toHaveBeenCalled()
   })
 })

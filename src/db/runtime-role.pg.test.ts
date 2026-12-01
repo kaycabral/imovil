@@ -2,6 +2,7 @@ import { pgErrorOf } from '@cbrl/pg'
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import {
+  deleteViewerAccount,
   getProfile,
   getPropertyById,
   getPropertyBySlug,
@@ -222,5 +223,28 @@ describe('profiles under RLS', () => {
       updateProfileContact(BROKER, { phone: '92911112222', creci: 'C-9' }),
     ).resolves.toBe(true)
     await expect(getProfile(OTHER, OTHER)).resolves.toMatchObject({ phone: '92888880000' })
+  })
+})
+
+describe('account deletion', () => {
+  it('deletes only the viewer: auth user, profile and listings cascade', async () => {
+    await expect(deleteViewerAccount(BROKER)).resolves.toBe(true)
+    const { rows } = await owner().execute(sql`
+      select
+        (select count(*)::int from auth.users where id = ${BROKER}) as users,
+        (select count(*)::int from profiles where id = ${BROKER}) as profiles,
+        (select count(*)::int from properties where owner_id = ${BROKER}) as properties,
+        (select count(*)::int from auth.users where id = ${OTHER}) as others`)
+    expect(rows).toEqual([{ users: 0, profiles: 0, properties: 0, others: 1 }])
+    await expect(deleteViewerAccount(BROKER)).resolves.toBe(false)
+  })
+
+  it('refuses without a viewer and is not callable by the API roles', async () => {
+    const error = await failure(imovilDb.db().execute(sql`select public.delete_viewer_account()`))
+    expect(error.code, error.message).toBe('42501')
+    const { rows } = await owner().execute(sql`
+      select has_function_privilege('anon', 'public.delete_viewer_account()', 'execute') as anon,
+        has_function_privilege('authenticated', 'public.delete_viewer_account()', 'execute') as auth`)
+    expect(rows).toEqual([{ anon: false, auth: false }])
   })
 })

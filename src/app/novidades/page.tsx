@@ -84,7 +84,7 @@ export default function NovidadesPage() {
         <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
         <AppMenu />
       </Header>
-      <Container gutter="sm" className="flex-1 py-12 md:py-20">
+      <Container gutter="md" className="flex-1 py-12 md:py-20">
         <header className="mx-auto max-w-3xl">
           <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Changelog

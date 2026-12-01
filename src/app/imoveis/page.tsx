@@ -32,7 +32,7 @@ export default function ListingPage({ searchParams }: { searchParams: SearchPara
         <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
         <AppMenu />
       </Header>
-      <Container size="xl" gutter="sm" className="flex-1 py-5 md:py-8">
+      <Container size="xl" gutter="md" className="flex-1 py-5 md:py-8">
         <Hero />
         <Suspense fallback={null}>
           <PublishedListing searchParams={searchParams} />

@@ -1,9 +1,12 @@
 'use client'
 
+import { deleteAccount } from '@/app/actions/account'
 import { loadBrokerContact, type LoadBrokerContactResult } from '@/app/actions/profile'
+import { clearAllDrafts } from '@/app/painel/imoveis/_hooks/property-draft-storage'
 import {
   AccountSettings,
   Button,
+  openHashSection,
   SettingsDialog,
   SettingsGroup,
   SettingsItem,
@@ -12,16 +15,18 @@ import {
   useHashSection,
   type SettingsAccount,
 } from '@cbrl/design'
-import { CircleUser, Palette, Phone } from 'lucide-react'
+import { CircleUser, Palette } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ContactSettings } from './contact-settings'
+import { ProfileRows } from './profile-rows'
 
 /**
  * The settings live in a modal over the painel (`SettingsDialog`), addressed by
  * the URL fragment `#configuracoes/<section>` (`useHashSection`): the user menu
- * and Ctrl/⌘+, set it, closing clears it, and `/painel/perfil` redirects to
- * `/painel#configuracoes/contato` (next.config). The fragment never reaches the server, so
- * the contact section loads its data through a server action.
+ * and Ctrl/⌘+, set it (`openSettings`), closing clears it, and `/painel/perfil`
+ * redirects to `/painel#configuracoes/conta` (next.config). The old
+ * `#configuracoes/contato` link lands on "Conta", where the contact now lives.
+ * The fragment never reaches the server, so Perfil loads its rows through a
+ * server action.
  */
 const SETTINGS_HASH = 'configuracoes'
 
@@ -32,7 +37,20 @@ const SECTIONS = [
     mobileLabel: 'Perfil',
     icon: CircleUser,
     group: 'conta',
-    keywords: ['perfil', 'nome', 'e-mail', 'email', 'foto', 'google'],
+    keywords: [
+      'perfil',
+      'nome',
+      'e-mail',
+      'email',
+      'foto',
+      'google',
+      'celular',
+      'telefone',
+      'whatsapp',
+      'creci',
+      'contato',
+      'excluir',
+    ],
   },
   {
     key: 'aparencia',
@@ -41,20 +59,17 @@ const SECTIONS = [
     group: 'app',
     keywords: ['geral', 'tema', 'modo', 'claro', 'escuro', 'sistema', 'cores'],
   },
-  {
-    key: 'contato',
-    label: 'Contato',
-    icon: Phone,
-    group: 'imovil',
-    keywords: ['celular', 'telefone', 'whatsapp', 'creci', 'anúncio', 'corretor'],
-    description: 'Telefone e CRECI que aparecem nos seus anúncios.',
-  },
 ] as const
 
 type SectionKey = (typeof SECTIONS)[number]['key']
-const SECTION_KEYS: readonly SectionKey[] = SECTIONS.map((s) => s.key)
+/** Retired section, still accepted in the URL and sent to "Conta". */
+const LEGACY_CONTACT = 'contato'
+const SECTION_KEYS: readonly string[] = [...SECTIONS.map((s) => s.key), LEGACY_CONTACT]
 
 export const settingsHash = (section: SectionKey) => `#${SETTINGS_HASH}/${section}`
+
+/** Opens a settings section from code (the user menu, the shortcut). */
+export const openSettings = (section: SectionKey) => openHashSection(SETTINGS_HASH, section)
 
 export function SettingsModal({
   account,
@@ -64,8 +79,12 @@ export function SettingsModal({
   /** Phones: "Sair" at the end of the settings. */
   onSignOut?: () => void
 }) {
-  const { section, open, close } = useHashSection(SETTINGS_HASH, SECTION_KEYS)
-  if (section === null) return null
+  const { section: raw, open, close } = useHashSection(SETTINGS_HASH, SECTION_KEYS)
+  useEffect(() => {
+    if (raw === LEGACY_CONTACT) open('conta')
+  }, [raw, open])
+  if (raw === null) return null
+  const section = raw === LEGACY_CONTACT ? 'conta' : raw
 
   return (
     <SettingsDialog
@@ -83,10 +102,26 @@ export function SettingsModal({
       }}
       appearance="aparencia"
       // Phones: the app's own sections sit under "App", as in the Claude app.
-      groupLabels={{ conta: 'Conta', imovil: 'App' }}
+      groupLabels={{ conta: 'Conta' }}
       signOut={onSignOut ? { onSelect: onSignOut } : undefined}
     >
-      {section === 'conta' && <AccountSettings account={account} />}
+      {section === 'conta' && (
+        <AccountSettings
+          account={account}
+          profileRows={<ContactRows />}
+          onDeleteAccount={async () => {
+            const result = await deleteAccount().catch(() => ({
+              ok: false as const,
+              error: 'Não foi possível excluir a conta. Tente novamente.',
+            }))
+            if (result.ok) {
+              clearAllDrafts()
+              window.location.assign('/')
+            }
+            return result
+          }}
+        />
+      )}
       {section === 'aparencia' && (
         <SettingsGroup title="Geral">
           <SettingsItem label="Tema">
@@ -94,12 +129,11 @@ export function SettingsModal({
           </SettingsItem>
         </SettingsGroup>
       )}
-      {section === 'contato' && <ContactSection />}
     </SettingsDialog>
   )
 }
 
-function ContactSection() {
+function ContactRows() {
   const [read, setRead] = useState<LoadBrokerContactResult | null>(null)
   const requestId = useRef(0)
 
@@ -119,15 +153,15 @@ function ContactSection() {
 
   if (read === null) {
     return (
-      <div className="flex flex-col gap-4" aria-label="Carregando">
-        <Skeleton className="h-4 w-full max-w-md" />
-        <Skeleton className="h-40 w-full" />
+      <div className="flex flex-col gap-3 py-3" aria-label="Carregando">
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-9 w-full" />
       </div>
     )
   }
   if (!read.ok) {
     return (
-      <div className="grid justify-items-start gap-2 text-sm">
+      <div className="grid justify-items-start gap-2 py-3 text-sm">
         <p>{read.error}</p>
         <Button variant="outline" size="sm" onClick={() => void load()}>
           Tentar de novo
@@ -135,5 +169,5 @@ function ContactSection() {
       </div>
     )
   }
-  return <ContactSettings initialValues={read.data} />
+  return <ProfileRows initialValues={read.data} />
 }
