@@ -5,7 +5,7 @@ import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { listProperties } from '@/lib/db'
 import type { Property } from '@/shared'
-import { Button, Card, Container } from '@cbrl/design'
+import { Container, EmptyState } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
 import { Search } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -76,7 +76,13 @@ function Listing({ all, filtered, neighborhoods, kinds }: ListingProps) {
       </Suspense>
 
       {filtered.length === 0 ? (
-        <EmptyState />
+        <EmptyState
+          className="mt-10"
+          icon={<Search />}
+          title="Nenhum imóvel com esses filtros"
+          description="Tenta afrouxar o bairro, tirar o limite de preço, ou limpar os filtros e começar de novo."
+          actionSlot={<Link href="/imoveis">Limpar filtros</Link>}
+        />
       ) : (
         <section className="mt-6 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 md:mt-8 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {filtered.map((p, i) => (
@@ -102,20 +108,5 @@ function Hero() {
         com a gente direto no WhatsApp.
       </p>
     </section>
-  )
-}
-
-function EmptyState() {
-  return (
-    <Card className="mt-10 flex flex-col items-center justify-center rounded-xl px-6 py-16 text-center">
-      <Search className="text-muted-foreground mb-4 size-9" aria-hidden strokeWidth={1.6} />
-      <h2 className="text-lg font-semibold tracking-tight">Nenhum imóvel com esses filtros</h2>
-      <p className="text-muted-foreground mt-2 max-w-[40ch] text-sm">
-        Tenta afrouxar o bairro, tirar o limite de preço, ou limpar os filtros e começar de novo.
-      </p>
-      <Button asChild variant="link" className="text-primary mt-3">
-        <Link href="/imoveis">Limpar filtros</Link>
-      </Button>
-    </Card>
   )
 }

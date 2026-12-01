@@ -1,11 +1,10 @@
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug, listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
-import { Button, Main, PageHeader } from '@cbrl/design'
+import { Button, Main, PageHeader, StatCard } from '@cbrl/design'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { connection } from 'next/server'
-import { MetricCard } from './_components/metric-card'
 import { RecentPropertyList } from './_components/recent-property-list'
 import { countByStatus, listLeads } from './_data/leads'
 import { LeadList } from './leads/_components/lead-list'
@@ -69,15 +68,8 @@ function PropertiesOnlyDashboard({
   return (
     <>
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <MetricCard
-          label="Imóveis publicados"
-          value={properties.length}
-          hint="na região de Manaus"
-        />
-        <MetricCard
-          label="Rascunhos"
-          value={properties.filter((p) => p.status === 'draft').length}
-        />
+        <StatCard label="Imóveis publicados" value={properties.length} hint="na região de Manaus" />
+        <StatCard label="Rascunhos" value={properties.filter((p) => p.status === 'draft').length} />
       </section>
       <section className="mt-10">
         <SectionHeader title="Últimos imóveis" href="/painel/imoveis" />
@@ -110,26 +102,23 @@ async function LeadsAwareDashboard({
   return (
     <>
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <MetricCard
-          label="Imóveis publicados"
-          value={properties.length}
-          hint="na região de Manaus"
-        />
-        <MetricCard
+        <StatCard label="Imóveis publicados" value={properties.length} hint="na região de Manaus" />
+        <StatCard
           label="Leads novos"
           value={counts.novo}
-          trend={{ direction: 'up', label: '+2 nas últimas 24h' }}
+          trend={{ direction: 'up', label: '+2 nas últimas 24h', tone: 'positive' }}
         />
-        <MetricCard
+        <StatCard
           label="Visitas agendadas"
           value={counts['visita-agendada']}
           hint="próximos 7 dias"
         />
-        <MetricCard
+        <StatCard
           label="Conversão"
           value={`${conversion}%`}
           trend={{
             direction: conversion >= 10 ? 'up' : 'flat',
+            tone: conversion >= 10 ? 'positive' : 'neutral',
             label: `${counts.fechado} fechados / ${totalLeads} leads`,
           }}
         />

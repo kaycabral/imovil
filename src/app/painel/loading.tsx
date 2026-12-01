@@ -1,5 +1,4 @@
-import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
-import { ListSkeleton } from './_components/list-skeleton'
+import { Card, CardContent, ListSkeleton, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/design'
 
 // Painel: 4 métricas + últimos imóveis + leads recentes (DS list rows).
 export default function DashboardOverviewLoading() {
@@ -16,11 +15,11 @@ export default function DashboardOverviewLoading() {
       <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section>
           <Skeleton className="mb-4 h-5 w-40" />
-          <ListSkeleton count={4} />
+          <ListSkeleton rows={4} leading />
         </section>
         <section>
           <Skeleton className="mb-4 h-5 w-32" />
-          <ListSkeleton />
+          <ListSkeleton rows={5} leading />
         </section>
       </div>
     </Main>
@@ -28,7 +27,7 @@ export default function DashboardOverviewLoading() {
 }
 
 function MetricCardSkeleton() {
-  // Mirrors MetricCard: label text-xs + value text-3xl + trend/hint text-xs.
+  // Placeholder of a StatCard: label, value, trend/hint.
   return (
     <Card>
       <CardContent>

@@ -1,9 +1,9 @@
 'use client'
 
 import { LeadStatusBadge } from '@/app/painel/_components/status-badges'
-import type { Lead } from '@/app/painel/_data/leads'
+import { leadStatusLabel, type Lead } from '@/app/painel/_data/leads'
 import { whatsappUrl } from '@cbrl/br/phone'
-import { Avatar, AvatarFallback, Button, type EmptyStateProps, initials, List } from '@cbrl/design'
+import { Avatar, AvatarFallback, Button, initials, List, type EmptyStateProps } from '@cbrl/design'
 
 /** A lead plus the title of the property it asked about (`null` when unknown). */
 export type LeadRow = Lead & { propertyTitle: string | null }
@@ -45,14 +45,16 @@ export function LeadList({
             </Avatar>
           ),
           title: lead.name,
-          badge: (
-            <span className="max-md:hidden">
-              <LeadStatusBadge status={lead.status} />
-            </span>
+          badge: <LeadStatusBadge status={lead.status} />,
+          // Phones hide the pill (DS): the status leads the description.
+          description: (
+            <>
+              <span className="md:hidden">{leadStatusLabel[lead.status]} · </span>
+              {lead.note
+                ? `${lead.propertyTitle ?? lead.propertySlug} · “${lead.note}”`
+                : (lead.propertyTitle ?? lead.propertySlug)}
+            </>
           ),
-          description: lead.note
-            ? `${lead.propertyTitle ?? lead.propertySlug} · “${lead.note}”`
-            : (lead.propertyTitle ?? lead.propertySlug),
           meta: compact ? undefined : formatDate(lead.createdAt),
           actions: compact ? undefined : (
             <>

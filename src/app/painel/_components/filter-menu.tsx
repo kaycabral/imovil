@@ -1,20 +1,6 @@
 'use client'
 
-import {
-  AppBarActions,
-  AppBarButton,
-  Badge,
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuDrill,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@cbrl/design'
-import { ListFilter } from 'lucide-react'
+import { FilterMenu as DesignFilterMenu } from '@cbrl/design'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 /** The value of an option that clears its filter (the URL param is dropped). */
@@ -37,10 +23,8 @@ function optionLabel({ label, count }: FilterOption) {
 }
 
 /**
- * The painel's filter menu, as the Claude app does it: each filter a
- * drill-in "Label / value ›" with radio options, then "Limpar filtros".
- * Phones open it from a round button in the app bar; larger screens from an
- * outline "Filtros" button. The URL stays the source of truth.
+ * The DS `FilterMenu` bound to the URL (the source of truth): each choice
+ * writes its search param, `ALL` drops it.
  */
 export function FilterMenu({
   path,
@@ -52,7 +36,6 @@ export function FilterMenu({
 }) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const count = filters.filter((f) => f.value !== ALL).length
 
   function navigate(params: URLSearchParams) {
     const query = params.toString()
@@ -61,7 +44,7 @@ export function FilterMenu({
 
   function setFilter(param: string, value: string) {
     const params = new URLSearchParams(searchParams.toString())
-    if (value === ALL) params.delete(param)
+    if (value === '' || value === ALL) params.delete(param)
     else params.set(param, value)
     navigate(params)
   }
@@ -72,51 +55,20 @@ export function FilterMenu({
     navigate(params)
   }
 
-  const content = (
-    <DropdownMenuContent align="end" className="w-72">
-      {filters.map((f) => (
-        <DropdownMenuDrill
-          key={f.param}
-          label={f.label}
-          value={f.options.find((o) => o.value === f.value)?.label ?? ''}
-        >
-          <DropdownMenuRadioGroup value={f.value} onValueChange={(v) => setFilter(f.param, v)}>
-            {f.options.map((o) => (
-              <DropdownMenuRadioItem key={o.value} value={o.value}>
-                {optionLabel(o)}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuDrill>
-      ))}
-      <DropdownMenuSeparator />
-      <DropdownMenuItem disabled={count === 0} onSelect={clear}>
-        Limpar filtros
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  )
-
   return (
-    <>
-      <AppBarActions>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <AppBarButton aria-label={count > 0 ? `Filtros (${count})` : 'Filtros'}>
-              <ListFilter />
-            </AppBarButton>
-          </DropdownMenuTrigger>
-          {content}
-        </DropdownMenu>
-      </AppBarActions>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="max-md:hidden">
-            <ListFilter /> Filtros
-            {count > 0 && <Badge>{count}</Badge>}
-          </Button>
-        </DropdownMenuTrigger>
-        {content}
-      </DropdownMenu>
-    </>
+    <DesignFilterMenu
+      activeCount={filters.filter((f) => f.value !== ALL).length}
+      onClear={clear}
+      filters={filters.map((f) => ({
+        key: f.param,
+        label: f.label,
+        value: f.value === ALL ? '' : f.value,
+        options: f.options.map((o) => ({
+          value: o.value === ALL ? '' : o.value,
+          label: optionLabel(o),
+        })),
+        onChange: (value: string) => setFilter(f.param, value),
+      }))}
+    />
   )
 }
