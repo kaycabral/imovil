@@ -14,19 +14,14 @@ import {
   Banner,
   BannerDescription,
   BannerTitle,
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
   Button,
   Card,
   CardContent,
   Container,
+  DetailHeader,
 } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
-import { Bus, Car, MapPin, Package, PawPrint } from 'lucide-react'
+import { Bus, Car, MapPin, Package, PawPrint, Pencil } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -110,7 +105,7 @@ async function PropertyContent({ params }: PageProps) {
       {showOwnerStatusNotice && <OwnerStatusBanner status={property.status} />}
       <Container asChild gutter="md" className="flex-1 py-5 md:py-8">
         <article>
-          <Breadcrumbs property={property} />
+          <PropertyDetailHeader property={property} isOwner={isOwner} />
           <TitleBlock property={property} />
           <Gallery images={property.images} />
           <div className="mt-10 grid gap-10 md:mt-12 md:grid-cols-[1fr_380px] md:gap-12">
@@ -166,29 +161,34 @@ function OwnerStatusBanner({ status }: { status: Property['status'] }) {
   )
 }
 
-function Breadcrumbs({ property }: { property: Property }) {
+// Claude's detail-page bar: the trail back to the listing on the start side
+// and, for the owner, the edit action on the end side.
+function PropertyDetailHeader({ property, isOwner }: { property: Property; isOwner: boolean }) {
   return (
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link href="/imoveis">Imóveis</Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>{property.city}</BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>{property.neighborhood}</BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
+    <DetailHeader
+      className="-mx-3"
+      parents={[
+        { label: 'Imóveis', render: (children) => <Link href="/imoveis">{children}</Link> },
+        { label: property.city },
+      ]}
+      title={property.neighborhood}
+      actions={
+        isOwner ? (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/painel/imoveis/${property.id}/editar`}>
+              <Pencil aria-hidden />
+              Editar
+            </Link>
+          </Button>
+        ) : undefined
+      }
+    />
   )
 }
 
 function TitleBlock({ property }: { property: Property }) {
   return (
-    <section className="mt-3">
+    <section className="mt-2">
       <h1 className="font-display text-display md:text-hero break-words">{property.title}</h1>
       <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1.5">

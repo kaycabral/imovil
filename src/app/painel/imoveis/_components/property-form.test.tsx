@@ -865,7 +865,7 @@ describe('PropertyForm — image upload', () => {
     const file = new File(['fake'], 'foto.jpg', { type: 'image/jpeg' })
     const input = screen.getAllByRole('textbox', { hidden: true }).concat([])
     // fallback: pega input file diretamente
-    const fileInput = screen.getByLabelText('Adicionar imagens') as HTMLInputElement
+    const fileInput = screen.getByLabelText('Selecionar arquivos') as HTMLInputElement
 
     await act(async () => {
       await user.upload(fileInput, file)
@@ -902,7 +902,7 @@ describe('PropertyForm — image upload', () => {
     render(<PropertyForm profile={profileWithPhone} />)
 
     const notAnImage = new File(['%PDF'], 'doc.pdf', { type: 'application/pdf' })
-    const fileInput = screen.getByLabelText('Adicionar imagens') as HTMLInputElement
+    const fileInput = screen.getByLabelText('Selecionar arquivos') as HTMLInputElement
 
     act(() => {
       fireFileChange(fileInput, [notAnImage])
@@ -919,7 +919,7 @@ describe('PropertyForm — image upload', () => {
 
     const bigFile = new File(['x'], 'big.jpg', { type: 'image/jpeg' })
     Object.defineProperty(bigFile, 'size', { value: 6 * 1024 * 1024 })
-    const fileInput = screen.getByLabelText('Adicionar imagens') as HTMLInputElement
+    const fileInput = screen.getByLabelText('Selecionar arquivos') as HTMLInputElement
 
     act(() => {
       fireFileChange(fileInput, [bigFile])
@@ -942,7 +942,7 @@ describe('PropertyForm — image upload', () => {
 
     const file1 = new File(['a'], 'ok.jpg', { type: 'image/jpeg' })
     const file2 = new File(['b'], 'fail.jpg', { type: 'image/jpeg' })
-    const fileInput = screen.getByLabelText('Adicionar imagens') as HTMLInputElement
+    const fileInput = screen.getByLabelText('Selecionar arquivos') as HTMLInputElement
 
     await act(async () => {
       await user.upload(fileInput, [file1, file2])
@@ -966,7 +966,7 @@ describe('PropertyForm — image upload', () => {
     render(<PropertyForm profile={profileWithPhone} />)
 
     const file = new File(['a'], 'foto.jpg', { type: 'image/jpeg' })
-    const fileInput = screen.getByLabelText('Adicionar imagens')
+    const fileInput = screen.getByLabelText('Selecionar arquivos')
     fireFileChange(fileInput, [file])
 
     expect(await screen.findByText('Sessão expirada — entre novamente.')).toBeInTheDocument()

@@ -25,11 +25,9 @@ export function usePropertyImages({ initialImages = [] }: { initialImages?: Prop
   const [imageError, setImageError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
 
-  async function handleFiles(files: FileList | null) {
-    if (!files || files.length === 0) return
-    // Snapshot before any await: the input's FileList is live and the caller
-    // resets the input right after this call, emptying it.
-    const selected = Array.from(files)
+  async function handleFiles(files: readonly File[]) {
+    if (files.length === 0) return
+    const selected = [...files]
     setImageError(null)
     const supabase = getSupabaseBrowserClient()
     const { data } = supabase ? await supabase.auth.getSession() : { data: { session: null } }

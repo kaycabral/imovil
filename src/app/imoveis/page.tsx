@@ -5,13 +5,12 @@ import { Footer } from '@/components/footer'
 import { Header } from '@/components/header'
 import { listProperties } from '@/lib/db'
 import type { Property } from '@/shared'
-import { Container, EmptyState } from '@cbrl/design'
+import { Container } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
-import { Search } from 'lucide-react'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { Suspense } from 'react'
 import { FilterBar } from './_components/filter-bar'
+import { ListingEmpty } from './_components/listing-empty'
 import { PropertyCard } from './_components/property-card'
 import { applyFilters, type ListingFilters } from './_data/filters'
 
@@ -76,13 +75,9 @@ function Listing({ all, filtered, neighborhoods, kinds }: ListingProps) {
       </Suspense>
 
       {filtered.length === 0 ? (
-        <EmptyState
-          className="mt-10"
-          icon={<Search />}
-          title="Nenhum imóvel com esses filtros"
-          description="Tenta afrouxar o bairro, tirar o limite de preço, ou limpar os filtros e começar de novo."
-          actionSlot={<Link href="/imoveis">Limpar filtros</Link>}
-        />
+        <Suspense fallback={null}>
+          <ListingEmpty />
+        </Suspense>
       ) : (
         <section className="mt-6 grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 md:mt-8 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {filtered.map((p, i) => (

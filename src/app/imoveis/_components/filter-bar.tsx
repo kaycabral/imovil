@@ -1,8 +1,7 @@
 'use client'
 
 import { propertyKindLabels } from '@/shared'
-import { FilterMenu, InputGroup, InputGroupAddon, InputGroupInput, SortMenu } from '@cbrl/design'
-import { Search } from 'lucide-react'
+import { FilterMenu, SearchInput, SortMenu } from '@cbrl/design'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useState } from 'react'
 
@@ -132,18 +131,13 @@ export function FilterBar({ neighborhoods, kinds, totalCount, filteredCount }: F
 
   return (
     <div className="flex flex-col gap-3 py-4 md:flex-row md:items-center md:gap-4">
-      <InputGroup className="md:max-w-md">
-        <InputGroupAddon>
-          <Search aria-hidden />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          placeholder="Buscar por bairro ou palavra-chave"
-          value={draft.q}
-          onChange={(e) => set('q', e.target.value)}
-          aria-label="Busca"
-        />
-      </InputGroup>
+      <SearchInput
+        containerClassName="md:max-w-md md:flex-1"
+        placeholder="Buscar por bairro ou palavra-chave"
+        value={draft.q}
+        onChange={(e) => set('q', e.target.value)}
+        aria-label="Busca"
+      />
       <div className="flex items-center gap-1 md:ml-auto">
         <p className="text-muted-foreground text-ui mr-auto tabular-nums md:mr-2">
           {filteredCount === totalCount

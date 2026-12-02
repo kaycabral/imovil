@@ -3,7 +3,7 @@ import { listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
 import type { PropertyStatus } from '@/shared'
 import { Main, PageHeader } from '@cbrl/design'
-import { Plus } from 'lucide-react'
+import { Camera, MapPin, Phone, Plus, Receipt } from 'lucide-react'
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { ALL, FilterMenu } from '../_components/filter-menu'
@@ -68,6 +68,30 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
             ? {
                 title: 'Nenhum imóvel ainda',
                 description: 'Crie o primeiro imóvel para começar a anunciar.',
+                action: { label: 'Criar imóvel', href: '/painel/imoveis/novo' },
+                suggestionsLabel: 'Antes de começar',
+                suggestions: [
+                  {
+                    icon: <Camera aria-hidden />,
+                    title: 'Separe as fotos',
+                    description: 'Fotos claras de cada cômodo, até 5 MB cada.',
+                  },
+                  {
+                    icon: <Receipt aria-hidden />,
+                    title: 'Some o custo total',
+                    description: 'Aluguel, condomínio e IPTU entram no preço mostrado.',
+                  },
+                  {
+                    icon: <MapPin aria-hidden />,
+                    title: 'Confirme o endereço',
+                    description: 'O bairro e a distância até a via principal aparecem no anúncio.',
+                  },
+                  {
+                    icon: <Phone aria-hidden />,
+                    title: 'Cadastre seu WhatsApp',
+                    description: 'É por ele que os interessados falam com você.',
+                  },
+                ],
               }
             : {
                 title: `Nenhum imóvel em ${selectedLabel ?? selected}`,
