@@ -49,10 +49,10 @@ type Property = Awaited<ReturnType<typeof listProperties>>[number]
 
 function SectionHeader({ title, href }: { title: string; href: Route }) {
   return (
-    <div className="mb-2 flex items-baseline justify-between">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <Button asChild variant="link">
-        <Link href={href}>Ver todos →</Link>
+    <div className="mb-2 flex items-center justify-between">
+      <h2 className="text-title font-semibold tracking-tight">{title}</h2>
+      <Button asChild variant="ghost" size="sm">
+        <Link href={href}>Ver todos</Link>
       </Button>
     </div>
   )

@@ -20,7 +20,7 @@ export default function NewPropertyLoading() {
 
         {/* Localização: CEP 240px + card de endereço */}
         <FormSectionSkeleton titleWidth="w-28">
-          <FieldSkeleton inputWidth="md:max-w-[240px]" />
+          <FieldSkeleton inputWidth="md:max-w-60" />
           <Skeleton className="h-4 w-80 max-w-full" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_minmax(0,220px)]">
             <FieldSkeleton />

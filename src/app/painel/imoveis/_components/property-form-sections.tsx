@@ -2,6 +2,7 @@
 
 import { propertyKindLabels, type PropertyImage } from '@/shared'
 import {
+  Button,
   Input,
   Select,
   SelectContent,
@@ -166,14 +167,17 @@ export function PropertyImagesSection({
                 className="bg-muted relative aspect-square overflow-hidden rounded-lg"
               >
                 <Image src={img.src} alt={img.alt} fill sizes="150px" className="object-cover" />
-                <button
-                  type="button"
-                  onClick={() => void removeImage(img)}
-                  className="bg-background/90 text-foreground hover:bg-destructive hover:text-destructive-foreground absolute top-1.5 right-1.5 rounded-full p-1.5 transition-colors"
-                  aria-label="Remover imagem"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
+                <div className="absolute top-1.5 right-1.5">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="icon-xs"
+                    onClick={() => void removeImage(img)}
+                    aria-label="Remover imagem"
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </div>
               </div>
             ))}
             <label className="border-border hover:border-interactive text-muted-foreground flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed p-3 text-center text-xs transition-colors">

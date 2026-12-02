@@ -29,7 +29,7 @@ export default function ListingPage({ searchParams }: { searchParams: SearchPara
   return (
     <main className="flex flex-col">
       <Header>
-        <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
+        <BrandLink className="text-title font-semibold tracking-tight">Imovil</BrandLink>
         <AppMenu />
       </Header>
       <Container size="xl" gutter="md" className="flex-1 py-5 md:py-8">

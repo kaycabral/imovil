@@ -46,7 +46,7 @@ test.describe('without properties', () => {
   test('renders hero and filter bar', async ({ page }) => {
     await page.goto('/imoveis')
     await expect(page.getByRole('heading', { name: 'Alugue em Manaus' })).toBeVisible()
-    await expect(page.getByLabel('Tipo')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Filtros' })).toBeVisible()
   })
 
   test('shows empty state when no property matches filters', async ({ page }) => {
@@ -68,8 +68,9 @@ test.describe('with seeded properties', () => {
   test('filtering by type "Apartamento" shows only apartments', async ({ page, seedProperty }) => {
     const { apt, house, studio } = await seedTrio(seedProperty)
     await page.goto('/imoveis')
-    await page.getByLabel('Tipo').click()
-    await page.getByRole('option', { name: 'Apartamento' }).click()
+    await page.getByRole('button', { name: 'Filtros' }).click()
+    await page.getByRole('menuitem', { name: /Tipo/ }).click()
+    await page.getByRole('menuitemradio', { name: 'Apartamento' }).click()
 
     await expect(page.getByText(apt.title)).toBeVisible()
     await expect(page.getByText(house.title)).toHaveCount(0)
@@ -82,7 +83,9 @@ test.describe('with seeded properties', () => {
   }) => {
     const { apt, house, studio } = await seedTrio(seedProperty)
     await page.goto('/imoveis')
-    await page.getByRole('button', { name: 'Aceita pet' }).click()
+    await page.getByRole('button', { name: 'Filtros' }).click()
+    await page.getByRole('menuitem', { name: /Pet/ }).click()
+    await page.getByRole('menuitemradio', { name: 'Aceita pet' }).click()
 
     await expect(page.getByText(apt.title)).toBeVisible()
     await expect(page.getByText(studio.title)).toBeVisible()
@@ -95,8 +98,9 @@ test.describe('with seeded properties', () => {
   }) => {
     const { apt, house, studio } = await seedTrio(seedProperty)
     await page.goto('/imoveis')
-    await page.getByLabel('Até').click()
-    await page.getByRole('option', { name: 'R$ 1.500' }).click()
+    await page.getByRole('button', { name: 'Filtros' }).click()
+    await page.getByRole('menuitem', { name: /Preço até/ }).click()
+    await page.getByRole('menuitemradio', { name: 'R$ 1.500' }).click()
 
     await expect(page.getByText(studio.title)).toBeVisible()
     await expect(page.getByText(apt.title)).toHaveCount(0)

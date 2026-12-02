@@ -9,7 +9,7 @@ export function Section({ title, children }: { title: string; children: React.Re
   return (
     <Card className="p-0">
       <CardContent className="flex flex-col gap-4 p-5 md:p-6">
-        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-body font-semibold tracking-tight">{title}</h2>
         {children}
       </CardContent>
     </Card>

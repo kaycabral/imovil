@@ -14,13 +14,19 @@ import {
   Banner,
   BannerDescription,
   BannerTitle,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
   Button,
   Card,
   CardContent,
   Container,
 } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
-import { Car, MapPin, Package, PawPrint } from 'lucide-react'
+import { Bus, Car, MapPin, Package, PawPrint } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -65,7 +71,7 @@ export default function PropertyPage({ params }: PageProps) {
   return (
     <main className="flex flex-col">
       <Header>
-        <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
+        <BrandLink className="text-title font-semibold tracking-tight">Imovil</BrandLink>
         <AppMenu />
       </Header>
       <Suspense fallback={<div className="flex-1" />}>
@@ -150,27 +156,33 @@ function OwnerStatusBanner({ status }: { status: Property['status'] }) {
         }
   return (
     <div className="bg-background sticky top-0 z-40">
-      <div className="mx-auto max-w-[1400px] px-4 py-2.5 md:px-6">
+      <Container gutter="md" className="py-2.5">
         <Banner tone="warning">
           <BannerTitle>{copy.title}</BannerTitle>
           <BannerDescription>{copy.body}</BannerDescription>
         </Banner>
-      </div>
+      </Container>
     </div>
   )
 }
 
 function Breadcrumbs({ property }: { property: Property }) {
   return (
-    <nav className="text-muted-foreground flex items-center gap-1.5 text-xs">
-      <Link href="/" className="hover:text-foreground">
-        Imóveis
-      </Link>
-      <span>/</span>
-      <span className="hover:text-foreground">{property.city}</span>
-      <span>/</span>
-      <span className="text-foreground">{property.neighborhood}</span>
-    </nav>
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild>
+            <Link href="/imoveis">Imóveis</Link>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>{property.city}</BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage>{property.neighborhood}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
   )
 }
 
@@ -180,39 +192,13 @@ function TitleBlock({ property }: { property: Property }) {
       <h1 className="font-display text-display md:text-hero break-words">{property.title}</h1>
       <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1.5">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
+          <MapPin aria-hidden className="size-3.5" />
           <span>
             {property.neighborhood}, {property.city}
           </span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M3 12h18M12 3v18" />
-          </svg>
+          <Bus aria-hidden className="size-3.5" />
           {property.transitDistanceMin} min de {property.transitLabel.replace(/\s*\(.*\)\s*/, '')}
         </span>
       </div>
@@ -232,28 +218,23 @@ function Facts({ property }: { property: Property }) {
   return (
     <section>
       <div className="flex flex-wrap gap-2">
-        <Badge
-          variant={property.petFriendly ? 'default' : 'outline'}
-          className={`gap-1.5 px-3 py-1.5 text-xs ${
-            property.petFriendly ? 'bg-primary/10 text-primary border-primary/30' : ''
-          }`}
-        >
-          <PawPrint className="size-3.5" />
+        <Badge variant="outline" tone={property.petFriendly ? 'neutral' : undefined}>
+          <PawPrint aria-hidden />
           {property.petFriendly ? 'Aceita pet' : 'Não aceita pet'}
         </Badge>
-        <Badge variant="outline" className="gap-1.5 px-3 py-1.5 text-xs">
-          <MapPin className="size-3.5" />
+        <Badge variant="outline">
+          <MapPin aria-hidden />
           {property.transitDistanceMin} min de {property.transitLabel.replace(/\s*\(.*\)\s*/, '')}
         </Badge>
         {property.parking > 0 && (
-          <Badge variant="outline" className="gap-1.5 px-3 py-1.5 text-xs">
-            <Car className="size-3.5" />
+          <Badge variant="outline">
+            <Car aria-hidden />
             {property.parking} vaga
           </Badge>
         )}
         {!property.furnished && (
-          <Badge variant="outline" className="gap-1.5 px-3 py-1.5 text-xs">
-            <Package className="size-3.5" />
+          <Badge variant="outline">
+            <Package aria-hidden />
             Sem mobília
           </Badge>
         )}
@@ -275,12 +256,10 @@ function Facts({ property }: { property: Property }) {
 function Description({ property }: { property: Property }) {
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-semibold tracking-tight md:text-xl">Sobre o imóvel</h2>
-      <div className="mt-3 space-y-4 text-[0.975rem] leading-[1.65]">
+      <h2 className="text-title font-semibold tracking-tight">Sobre o imóvel</h2>
+      <div className="text-body mt-3 max-w-prose space-y-4">
         {property.description.map((p, i) => (
-          <p key={i} style={{ maxWidth: '68ch' }}>
-            {p}
-          </p>
+          <p key={i}>{p}</p>
         ))}
       </div>
     </section>
@@ -290,8 +269,8 @@ function Description({ property }: { property: Property }) {
 function Details({ details }: { details: { label: string; value: string }[] }) {
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-semibold tracking-tight md:text-xl">Ficha do imóvel</h2>
-      <Card className="mt-4 rounded-xl p-0">
+      <h2 className="text-title font-semibold tracking-tight">Ficha do imóvel</h2>
+      <Card className="mt-4 py-0">
         <dl className="divide-y">
           {details.map((d) => (
             <div
@@ -311,7 +290,7 @@ function Details({ details }: { details: { label: string; value: string }[] }) {
 function LocationBlock({ property }: { property: Property }) {
   return (
     <section className="mt-10" id="contact">
-      <h2 className="text-lg font-semibold tracking-tight md:text-xl">Onde fica</h2>
+      <h2 className="text-title font-semibold tracking-tight">Onde fica</h2>
       <p className="text-muted-foreground mt-2 text-sm">
         {property.neighborhood}, {property.city} · {property.transitLabel}
       </p>
@@ -319,7 +298,7 @@ function LocationBlock({ property }: { property: Property }) {
         {property.coords ? (
           <PropertyMap coords={property.coords} />
         ) : (
-          <div className="bg-muted border-border/60 flex aspect-[16/10] w-full items-center justify-center rounded-xl border">
+          <div className="bg-sunken flex aspect-[16/10] w-full items-center justify-center rounded-xl border">
             <p className="text-muted-foreground text-sm">
               Localização no mapa não disponível para este imóvel.
             </p>
@@ -337,10 +316,10 @@ function PriceCard({ property }: { property: Property }) {
   const isRental = property.deal === 'rental'
   const total = property.price + property.condo + property.iptu
   return (
-    <Card className="rounded-xl">
+    <Card>
       <CardContent className="p-5 md:p-6">
         <div className="flex items-baseline gap-1.5">
-          <span className="md:text-display text-2xl font-bold tabular-nums">
+          <span className="text-display font-semibold tabular-nums">
             {formatBRLFromCents(property.price)}
           </span>
           {isRental && <span className="text-muted-foreground text-sm">/mês</span>}
@@ -352,7 +331,7 @@ function PriceCard({ property }: { property: Property }) {
           <Row label="Condomínio" value={formatBRLFromCents(property.condo)} />
           <Row label="IPTU" value={formatBRLFromCents(property.iptu)} />
           {isRental && (
-            <div className="border-border/60 !mt-3 flex items-baseline justify-between border-t pt-3">
+            <div className="flex items-baseline justify-between border-t pt-3">
               <dt className="font-semibold">Total mensal</dt>
               <dd className="text-base font-bold tabular-nums">{formatBRLFromCents(total)}</dd>
             </div>

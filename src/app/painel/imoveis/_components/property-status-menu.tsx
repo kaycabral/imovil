@@ -50,14 +50,8 @@ export function PropertyStatusMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="size-8 p-0"
-          disabled={pending}
-          aria-label="Ações do imóvel"
-        >
-          <MoreHorizontal className="size-4" />
+        <Button variant="ghost" size="icon-sm" disabled={pending} aria-label="Ações do imóvel">
+          <MoreHorizontal aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">

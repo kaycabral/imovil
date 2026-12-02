@@ -44,14 +44,14 @@ export function PropertyMap({ coords }: { coords: PropertyCoords }) {
 
   if (!MAPTILER_KEY) {
     return (
-      <div className="bg-muted border-border/60 flex aspect-[16/10] w-full items-center justify-center rounded-xl border">
+      <div className="bg-muted border-border-subtle flex aspect-[16/10] w-full items-center justify-center rounded-xl border">
         <p className="text-muted-foreground text-sm">Mapa indisponível.</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-muted border-border/60 aspect-[16/10] w-full overflow-hidden rounded-xl border">
+    <div className="bg-muted border-border-subtle aspect-[16/10] w-full overflow-hidden rounded-xl border">
       <Map
         mapLib={loadMapLib()}
         initialViewState={{ latitude: coords.lat, longitude: coords.lng, zoom: 14 }}

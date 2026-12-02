@@ -197,7 +197,7 @@ export function PropertyForm({
                   inputMode="numeric"
                   placeholder="00000-000"
                   maxLength={9}
-                  className="md:max-w-[240px]"
+                  className="md:max-w-60"
                   value={postalCodeInput}
                   onChange={(e) => setPostalCodeInput(maskPostalCode(e.target.value))}
                   disabled={lookingUpPostalCode}
@@ -213,12 +213,12 @@ export function PropertyForm({
           )}
         />
         {lookingUpPostalCode && (
-          <div className="md:max-w-[420px]">
+          <div className="md:max-w-md">
             <AddressSkeleton />
           </div>
         )}
         {postalCodeResult && !lookingUpPostalCode && (
-          <div className="md:max-w-[420px]">
+          <div className="md:max-w-md">
             <AddressSummary data={postalCodeResult} />
           </div>
         )}
@@ -300,7 +300,7 @@ export function PropertyForm({
           Cancelar
         </Button>
         <Button type="submit" disabled={busy}>
-          {submitting && <Loader2 className="size-4 animate-spin" />}
+          {submitting && <Loader2 aria-hidden className="animate-spin" />}
           {isEdit ? 'Salvar alterações' : 'Salvar como rascunho'}
         </Button>
       </div>
@@ -375,7 +375,7 @@ function AddressSummary({ data }: { data: PostalCodeAddress }) {
   const missingNeighborhood = data.neighborhood === ''
   const meta = [data.neighborhood, `${data.city} — ${data.state}`].filter(Boolean).join(' · ')
   return (
-    <div className="bg-muted/40 flex items-start gap-3 rounded-md border p-3">
+    <div className="bg-sunken flex items-start gap-3 rounded-md border p-3">
       <MapPin className="text-muted-foreground mt-0.5 size-4 shrink-0" aria-hidden />
       <div className="text-sm leading-tight">
         {data.street && <p className="font-medium">{data.street}</p>}
