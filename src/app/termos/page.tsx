@@ -1,4 +1,4 @@
-import { Container } from '@cbrl/design'
+import { Container, Typography } from '@cbrl/design'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -13,9 +13,7 @@ export default function TermosPage() {
   return (
     <Container asChild size="prose" gutter="md" className="py-16">
       <main>
-        <h1 className="text-foreground text-3xl font-bold tracking-tight md:text-4xl">
-          Termos de uso
-        </h1>
+        <Typography variant="pageTitle">Termos de uso</Typography>
         <p className="text-muted-foreground mt-4 text-sm">Última atualização: {LAST_UPDATED}</p>
 
         <div className="prose prose-neutral dark:prose-invert mt-10 max-w-none">

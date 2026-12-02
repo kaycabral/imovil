@@ -9,7 +9,16 @@ import { getBrokerById } from '@/lib/properties/broker'
 import { resolveViewerProperty } from '@/lib/properties/viewer-property'
 import type { Property } from '@/shared'
 import { formatBRLFromCents } from '@cbrl/br/money'
-import { Badge, Button, Card, CardContent, Container } from '@cbrl/design'
+import {
+  Badge,
+  Banner,
+  BannerDescription,
+  BannerTitle,
+  Button,
+  Card,
+  CardContent,
+  Container,
+} from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
 import { Car, MapPin, Package, PawPrint } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -140,12 +149,12 @@ function OwnerStatusBanner({ status }: { status: Property['status'] }) {
           body: 'O anúncio não aparece na listagem pública. Reative em "Meus imóveis" quando quiser voltar.',
         }
   return (
-    <div className="sticky top-0 z-40 border-b border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-100">
+    <div className="bg-background sticky top-0 z-40">
       <div className="mx-auto max-w-[1400px] px-4 py-2.5 md:px-6">
-        <p className="text-sm">
-          <span className="font-semibold">{copy.title}</span>{' '}
-          <span className="opacity-90">{copy.body}</span>
-        </p>
+        <Banner tone="warning">
+          <BannerTitle>{copy.title}</BannerTitle>
+          <BannerDescription>{copy.body}</BannerDescription>
+        </Banner>
       </div>
     </div>
   )
@@ -168,16 +177,7 @@ function Breadcrumbs({ property }: { property: Property }) {
 function TitleBlock({ property }: { property: Property }) {
   return (
     <section className="mt-3">
-      <h1
-        className="font-sans leading-tight tracking-tight"
-        style={{
-          fontSize: 'clamp(1.6rem, 3.2vw, 2.2rem)',
-          fontWeight: 700,
-          overflowWrap: 'break-word',
-        }}
-      >
-        {property.title}
-      </h1>
+      <h1 className="font-display text-display md:text-hero break-words">{property.title}</h1>
       <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1.5">
           <svg
@@ -340,7 +340,7 @@ function PriceCard({ property }: { property: Property }) {
     <Card className="rounded-xl">
       <CardContent className="p-5 md:p-6">
         <div className="flex items-baseline gap-1.5">
-          <span className="text-2xl font-bold tabular-nums md:text-[1.75rem]">
+          <span className="md:text-display text-2xl font-bold tabular-nums">
             {formatBRLFromCents(property.price)}
           </span>
           {isRental && <span className="text-muted-foreground text-sm">/mês</span>}

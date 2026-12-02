@@ -89,7 +89,7 @@ export default function NovidadesPage() {
           <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Changelog
           </p>
-          <h1 className="mt-2 text-4xl font-bold tracking-tight md:text-5xl">Novidades</h1>
+          <h1 className="font-display text-display md:text-hero mt-2">Novidades</h1>
           <p className="text-muted-foreground mt-4 max-w-xl text-base md:text-lg">
             Tudo que foi adicionado, melhorado ou corrigido em cada versão do Imovil.
           </p>

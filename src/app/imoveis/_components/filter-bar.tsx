@@ -241,7 +241,7 @@ function FilterSelect({
       <SelectTrigger
         aria-label={label}
         size="sm"
-        className={`shrink-0 ${active ? 'border-primary/40 bg-primary/10 text-primary' : ''}`}
+        className={`shrink-0 ${active ? 'border-interactive/40 bg-interactive/10 text-interactive' : ''}`}
       >
         <SelectValue>{showLabel ? `${label}: ${current}` : current}</SelectValue>
       </SelectTrigger>
@@ -273,7 +273,7 @@ function Toggle({
       onClick={onClick}
       className={`shrink-0 ${
         active
-          ? 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary'
+          ? 'border-interactive/40 bg-interactive/10 text-interactive hover:bg-interactive/15 hover:text-interactive'
           : 'hover:bg-secondary hover:text-foreground'
       }`}
     >
