@@ -14,6 +14,8 @@ async function filterOutDraft(page: Page, title: string) {
   await page.getByRole('menuitemradio', { name: /Publicados/ }).click()
   await expect(page).toHaveURL(/status=published/)
   await expect(row).toHaveCount(0)
+  // Picking keeps the filter menu open (DS): close it before moving on.
+  await page.keyboard.press('Escape')
 
   await page.getByRole('link', { name: 'Criar imóvel' }).click()
   await expect(page).toHaveURL(/\/painel\/imoveis\/novo$/)
