@@ -51,7 +51,7 @@ function SectionHeader({ title, href }: { title: string; href: Route }) {
   return (
     <div className="mb-2 flex items-center justify-between">
       <h2 className="text-title font-semibold tracking-tight">{title}</h2>
-      <Button asChild variant="ghost" size="sm">
+      <Button asChild variant="link" size="sm">
         <Link href={href}>Ver todos</Link>
       </Button>
     </div>
