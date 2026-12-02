@@ -46,7 +46,6 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
     <Main>
       <PageHeader
         title="Meus imóveis"
-        description={`${allProperties.length} imóveis no seu portfólio.`}
         actions={
           <FilterMenu
             path="/painel/imoveis"

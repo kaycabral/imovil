@@ -73,10 +73,7 @@ export default async function EditPropertyPage({ params }: PageProps) {
 
   return (
     <Main>
-      <PageHeader
-        title="Editar imóvel"
-        description="Atualize os dados e salve para refletir nos anúncios."
-      />
+      <PageHeader title="Editar imóvel" />
       <PropertyForm profile={profile} mode="edit" propertyId={property.id} initial={initial} />
     </Main>
   )

@@ -19,10 +19,7 @@ export default async function NewPropertyPage() {
 
   return (
     <Main>
-      <PageHeader
-        title="Novo imóvel"
-        description="Preencha os dados do imóvel. Ele entra como rascunho até você publicar."
-      />
+      <PageHeader title="Novo imóvel" />
       <PropertyForm profile={profile} />
     </Main>
   )
