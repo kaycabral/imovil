@@ -26,7 +26,12 @@ function renderBar() {
 async function pick(user: ReturnType<typeof userEvent.setup>, filter: RegExp, option: string) {
   await user.click(screen.getByRole('button', { name: /Filtros/ }))
   await user.click(await screen.findByRole('menuitem', { name: filter }))
-  await user.click(await screen.findByRole('menuitemradio', { name: option }))
+  // Radix submenus don't take jsdom pointer clicks on their items: use the keyboard.
+  ;(await screen.findByRole('menuitemradio', { name: option })).focus()
+  await user.keyboard('{Enter}')
+  // Picking keeps the menu open (DS): close it before the next pick.
+  await user.keyboard('{Escape}')
+  await user.keyboard('{Escape}')
 }
 
 beforeEach(() => {

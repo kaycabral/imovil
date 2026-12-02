@@ -11,7 +11,6 @@ async function filterOutDraft(page: Page, title: string) {
   await expect(row).toContainText('Rascunho')
 
   await page.getByRole('button', { name: 'Filtros' }).click()
-  await page.getByRole('menuitem', { name: /Status/ }).click()
   await page.getByRole('menuitemradio', { name: /Publicados/ }).click()
   await expect(page).toHaveURL(/status=published/)
   await expect(row).toHaveCount(0)

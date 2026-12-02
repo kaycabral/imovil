@@ -25,10 +25,15 @@ function formatDate(iso: string) {
 export function LeadList({
   leads,
   empty,
+  filteredEmpty,
+  isFiltered,
   compact = false,
 }: {
   leads: readonly LeadRow[]
   empty?: EmptyStateProps
+  /** Shown instead of `empty` while a filter is on. */
+  filteredEmpty?: EmptyStateProps
+  isFiltered?: boolean
   compact?: boolean
 }) {
   return (
@@ -36,6 +41,8 @@ export function LeadList({
       items={leads}
       getKey={(l) => l.id}
       empty={empty}
+      filteredEmpty={filteredEmpty}
+      isFiltered={isFiltered}
       renderItem={(lead) => {
         const waHref = whatsappUrl(lead.phone, `Olá ${lead.name.split(' ')[0]}, tudo bem?`)
         return {

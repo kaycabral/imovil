@@ -41,7 +41,6 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
         ? allProperties.length
         : allProperties.filter((p) => p.status === f.value).length,
   }))
-  const selectedLabel = statusFilters.find((f) => f.value === selected)?.label.toLowerCase()
 
   return (
     <Main>
@@ -63,42 +62,39 @@ export default async function PropertiesPage({ searchParams }: { searchParams: S
       <PropertyList
         properties={properties}
         showLeads={features.leads}
-        empty={
-          selected === ALL
-            ? {
-                title: 'Nenhum imóvel ainda',
-                description: 'Crie o primeiro imóvel para começar a anunciar.',
-                action: { label: 'Criar imóvel', href: '/painel/imoveis/novo' },
-                suggestionsLabel: 'Antes de começar',
-                suggestions: [
-                  {
-                    icon: <Camera aria-hidden />,
-                    title: 'Separe as fotos',
-                    description: 'Fotos claras de cada cômodo, até 5 MB cada.',
-                  },
-                  {
-                    icon: <Receipt aria-hidden />,
-                    title: 'Some o custo total',
-                    description: 'Aluguel, condomínio e IPTU entram no preço mostrado.',
-                  },
-                  {
-                    icon: <MapPin aria-hidden />,
-                    title: 'Confirme o endereço',
-                    description: 'O bairro e a distância até a via principal aparecem no anúncio.',
-                  },
-                  {
-                    icon: <Phone aria-hidden />,
-                    title: 'Cadastre seu WhatsApp',
-                    description: 'É por ele que os interessados falam com você.',
-                  },
-                ],
-              }
-            : {
-                title: `Nenhum imóvel em ${selectedLabel ?? selected}`,
-                description: 'Ajuste o filtro para ver outros imóveis.',
-                action: { label: 'Ver todos', href: '/painel/imoveis' },
-              }
-        }
+        isFiltered={selected !== ALL}
+        filteredEmpty={{
+          title: 'Nenhum imóvel corresponde a esses filtros.',
+          action: { label: 'Limpar filtros', href: '/painel/imoveis' },
+        }}
+        empty={{
+          title: 'Nenhum imóvel ainda',
+          description: 'Crie o primeiro imóvel para começar a anunciar.',
+          action: { label: 'Criar imóvel', href: '/painel/imoveis/novo' },
+          suggestionsLabel: 'Antes de começar',
+          suggestions: [
+            {
+              icon: <Camera aria-hidden />,
+              title: 'Separe as fotos',
+              description: 'Fotos claras de cada cômodo, até 5 MB cada.',
+            },
+            {
+              icon: <Receipt aria-hidden />,
+              title: 'Some o custo total',
+              description: 'Aluguel, condomínio e IPTU entram no preço mostrado.',
+            },
+            {
+              icon: <MapPin aria-hidden />,
+              title: 'Confirme o endereço',
+              description: 'O bairro e a distância até a via principal aparecem no anúncio.',
+            },
+            {
+              icon: <Phone aria-hidden />,
+              title: 'Cadastre seu WhatsApp',
+              description: 'É por ele que os interessados falam com você.',
+            },
+          ],
+        }}
       />
     </Main>
   )

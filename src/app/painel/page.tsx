@@ -132,7 +132,14 @@ async function LeadsAwareDashboard({
 
         <section>
           <SectionHeader title="Leads recentes" href="/painel/leads" />
-          <LeadList leads={recentLeads} compact />
+          <LeadList
+            leads={recentLeads}
+            compact
+            empty={{
+              title: 'Nenhum lead ainda',
+              description: 'Quem se interessar pelos seus imóveis aparece aqui.',
+            }}
+          />
         </section>
       </div>
     </>
