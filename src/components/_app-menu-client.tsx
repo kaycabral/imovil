@@ -13,6 +13,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   GoogleIcon,
+  GroupedList,
+  GroupedListItem,
   initials,
   Separator,
   Sheet,
@@ -160,67 +162,72 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
         </SheetHeader>
         <Separator />
 
-        <nav aria-label="Menu" className="flex-1 overflow-y-auto p-3">
-          <ul className="flex flex-col gap-1">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const active = isActive(pathname, item.href)
-              return (
-                <li key={item.href}>
-                  <SheetClose asChild>
-                    <Button
-                      asChild
-                      variant={active ? 'secondary' : 'ghost'}
-                      className="w-full justify-start"
-                    >
-                      <Link href={item.href} aria-current={active ? 'page' : undefined}>
-                        <Icon aria-hidden />
+        <div className="flex-1 overflow-y-auto p-4">
+          {user ? (
+            <div className="flex flex-col gap-6">
+              <nav aria-label="Menu">
+                <GroupedList>
+                  {navItems.map((item) => {
+                    const Icon = item.icon
+                    const active = isActive(pathname, item.href)
+                    return (
+                      <GroupedListItem
+                        key={item.href}
+                        icon={<Icon aria-hidden />}
+                        accessory="chevron"
+                        render={(row) => (
+                          <SheetClose asChild>
+                            <Link
+                              href={item.href}
+                              aria-current={active ? 'page' : undefined}
+                              {...row}
+                            />
+                          </SheetClose>
+                        )}
+                      >
                         {item.label}
-                      </Link>
-                    </Button>
-                  </SheetClose>
-                </li>
-              )
-            })}
-            {user && (
-              <li>
-                <SheetClose asChild>
-                  <Button asChild variant="ghost" className="w-full justify-start">
-                    <Link href={SETTINGS_HREF}>
-                      <Settings aria-hidden />
-                      Configurações
-                    </Link>
-                  </Button>
-                </SheetClose>
-              </li>
-            )}
-          </ul>
-        </nav>
+                      </GroupedListItem>
+                    )
+                  })}
+                  <GroupedListItem
+                    icon={<Settings aria-hidden />}
+                    accessory="chevron"
+                    render={(row) => (
+                      <SheetClose asChild>
+                        <Link href={SETTINGS_HREF} {...row} />
+                      </SheetClose>
+                    )}
+                  >
+                    Configurações
+                  </GroupedListItem>
+                </GroupedList>
+              </nav>
+              <GroupedList>
+                <GroupedListItem
+                  icon={<LogOut aria-hidden />}
+                  destructive
+                  onClick={() => {
+                    setOpen(false)
+                    void signOut()
+                  }}
+                >
+                  Sair
+                </GroupedListItem>
+              </GroupedList>
+            </div>
+          ) : null}
+        </div>
 
-        <Separator />
         <div className="flex flex-col gap-2 p-4">
           {user ? (
-            <>
-              <SheetClose asChild>
-                <Button asChild className="w-full">
-                  <Link href={primaryCta.href}>
-                    {CtaIcon && <CtaIcon aria-hidden />}
-                    {primaryCta.label}
-                  </Link>
-                </Button>
-              </SheetClose>
-              <Button
-                variant="ghost"
-                className="w-full"
-                onClick={() => {
-                  setOpen(false)
-                  void signOut()
-                }}
-              >
-                <LogOut aria-hidden />
-                Sair
+            <SheetClose asChild>
+              <Button asChild className="w-full">
+                <Link href={primaryCta.href}>
+                  {CtaIcon && <CtaIcon aria-hidden />}
+                  {primaryCta.label}
+                </Link>
               </Button>
-            </>
+            </SheetClose>
           ) : (
             <SocialButton
               icon={<GoogleIcon />}

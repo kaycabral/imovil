@@ -40,7 +40,7 @@ test('broker creates a new property as draft via the form', async ({ page, broke
   await page.getByLabel('Quartos').fill('2')
   await page.getByLabel('Ano de construção').fill('2020')
 
-  await page.getByLabel('Selecionar arquivos').setInputFiles(TEST_IMAGE)
+  await page.getByLabel('Fotos do imóvel').setInputFiles(TEST_IMAGE)
   // Upload rolou quando o botão de remover a imagem aparecer.
   await expect(page.getByRole('button', { name: 'Remover imagem' })).toBeVisible()
 
