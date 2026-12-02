@@ -18,16 +18,15 @@ import {
   Card,
   CardContent,
   Container,
-  DetailHeader,
 } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
-import { Bus, Car, MapPin, Package, PawPrint, Pencil } from 'lucide-react'
+import { Bus, Car, MapPin, Package, PawPrint } from 'lucide-react'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache, Suspense } from 'react'
 import { Broker } from './_components/broker'
 import { Gallery } from './_components/gallery'
+import { PropertyDetailHeader } from './_components/property-detail-header'
 import { PropertyMap } from './_components/property-map'
 
 type PageProps = { params: Promise<{ slug: string }> }
@@ -105,7 +104,12 @@ async function PropertyContent({ params }: PageProps) {
       {showOwnerStatusNotice && <OwnerStatusBanner status={property.status} />}
       <Container asChild gutter="md" className="flex-1 py-5 md:py-8">
         <article>
-          <PropertyDetailHeader property={property} isOwner={isOwner} />
+          <PropertyDetailHeader
+            id={property.id}
+            city={property.city}
+            neighborhood={property.neighborhood}
+            isOwner={isOwner}
+          />
           <TitleBlock property={property} />
           <Gallery images={property.images} />
           <div className="mt-10 grid gap-10 md:mt-12 md:grid-cols-[1fr_380px] md:gap-12">
@@ -158,31 +162,6 @@ function OwnerStatusBanner({ status }: { status: Property['status'] }) {
         </Banner>
       </Container>
     </div>
-  )
-}
-
-// Claude's detail-page bar: the trail back to the listing on the start side
-// and, for the owner, the edit action on the end side.
-function PropertyDetailHeader({ property, isOwner }: { property: Property; isOwner: boolean }) {
-  return (
-    <DetailHeader
-      className="-mx-3"
-      parents={[
-        { label: 'Imóveis', render: (children) => <Link href="/imoveis">{children}</Link> },
-        { label: property.city },
-      ]}
-      title={property.neighborhood}
-      actions={
-        isOwner ? (
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/painel/imoveis/${property.id}/editar`}>
-              <Pencil aria-hidden />
-              Editar
-            </Link>
-          </Button>
-        ) : undefined
-      }
-    />
   )
 }
 
