@@ -4,19 +4,16 @@ import { useGoogleSignIn } from '@/hooks/use-google-sign-in'
 import { useSignOut } from '@/hooks/use-sign-out'
 import { useUser } from '@/hooks/use-user'
 import type { Features } from '@/lib/features'
-import { getNavItems, isActive, type NavItem } from '@/lib/painel-nav'
+import { getNavItems, isActive } from '@/lib/painel-nav'
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
   Button,
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
   initials,
+  Separator,
   Sheet,
   SheetClose,
   SheetContent,
@@ -24,9 +21,10 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  UserMenu,
 } from '@cbrl/design'
 import type { LucideIcon } from 'lucide-react'
-import { ChevronDown, LogOut, Menu, Plus, Settings } from 'lucide-react'
+import { LogOut, Menu, Plus, Settings } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -61,45 +59,19 @@ export function AppMenuClient({ features, primaryCta = DEFAULT_CTA }: Props) {
   )
 }
 
+/** Public header on md+: the main CTA and the account (Claude's top-right cluster). */
 function DesktopCluster({ features, primaryCta }: { features: Features; primaryCta: PrimaryCta }) {
-  const { user } = useUser()
-  const navItems = user ? getNavItems(features) : []
   return (
     <div className="hidden items-center gap-2 md:flex">
-      {navItems.length > 0 && <DesktopNav navItems={navItems} />}
       <Button asChild>
         <Link href={primaryCta.href}>{primaryCta.label}</Link>
       </Button>
-      <AuthCluster />
+      <AuthCluster features={features} />
     </div>
   )
 }
 
-function DesktopNav({ navItems }: { navItems: NavItem[] }) {
-  const pathname = usePathname()
-  return (
-    <nav className="mr-2 flex items-center gap-1" aria-label="Painel">
-      {navItems.map((item) => {
-        const active = isActive(pathname, item.href)
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
-              active
-                ? 'bg-secondary text-foreground font-medium'
-                : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-            }`}
-          >
-            {item.label}
-          </Link>
-        )
-      })}
-    </nav>
-  )
-}
-
-function AuthCluster() {
+function AuthCluster({ features }: { features: Features }) {
   const { user, loading } = useUser()
   const { signIn, loading: signingIn } = useGoogleSignIn()
   const signOut = useSignOut()
@@ -107,50 +79,43 @@ function AuthCluster() {
   if (loading) return null
   if (!user) {
     return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="rounded-full"
-        onClick={() => void signIn()}
-        disabled={signingIn}
-      >
+      <Button variant="ghost" onClick={() => void signIn()} disabled={signingIn}>
         {signingIn ? 'Conectando…' : 'Entrar'}
       </Button>
     )
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        className="border-border/60 hover:bg-secondary/60 focus-visible:ring-ring data-[state=open]:bg-secondary group flex cursor-pointer items-center gap-1.5 rounded-full border py-0.5 pr-2 pl-0.5 transition-colors outline-none focus-visible:ring-2"
-        aria-label="Abrir menu da conta"
-      >
-        <Avatar className="size-7">
-          {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
-          <AvatarFallback>{initials(user.name, user.email)}</AvatarFallback>
-        </Avatar>
-        <ChevronDown className="text-muted-foreground size-3.5 transition-transform group-data-[state=open]:rotate-180" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
-          {user.name && <span className="text-sm font-medium">{user.name}</span>}
-          {user.email && (
-            <span className="text-muted-foreground truncate text-xs">{user.email}</span>
-          )}
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href={SETTINGS_HREF}>
-            <Settings className="mr-2 size-4" />
-            Configurações
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => void signOut()}>
-          <LogOut className="mr-2 size-4" />
-          Sair
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <UserMenu
+      name={user.name}
+      secondary={user.email}
+      avatarUrl={user.avatarUrl}
+      triggerLabel="Abrir menu da conta"
+      align="end"
+    >
+      {getNavItems(features).map((item) => {
+        const Icon = item.icon
+        return (
+          <DropdownMenuItem key={item.href} asChild>
+            <Link href={item.href}>
+              <Icon aria-hidden />
+              {item.label}
+            </Link>
+          </DropdownMenuItem>
+        )
+      })}
+      <DropdownMenuItem asChild>
+        <Link href={SETTINGS_HREF}>
+          <Settings aria-hidden />
+          Configurações
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onSelect={() => void signOut()}>
+        <LogOut aria-hidden />
+        Sair
+      </DropdownMenuItem>
+    </UserMenu>
   )
 }
 
@@ -166,38 +131,34 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Abrir menu"
-          className="hover:text-foreground hover:bg-muted rounded-full md:hidden"
-        >
-          <Menu className="size-5" />
+        <Button variant="ghost" size="icon" aria-label="Abrir menu" className="md:hidden">
+          <Menu aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="flex w-80 max-w-[85vw] flex-col gap-0 p-0">
-        <SheetHeader className="border-border/60 border-b px-5 py-4">
+      <SheetContent side="right" className="flex flex-col gap-0">
+        <SheetHeader>
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SheetDescription className="sr-only">Navegação e ações da conta.</SheetDescription>
           {user ? (
             <div className="flex items-center gap-3">
-              <Avatar className="size-10">
+              <Avatar size="lg">
                 {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name ?? ''} />}
                 <AvatarFallback>{initials(user.name, user.email)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                {user.name && <p className="truncate text-sm font-medium">{user.name}</p>}
+                {user.name && <p className="text-ui truncate font-medium">{user.name}</p>}
                 {user.email && (
                   <p className="text-muted-foreground truncate text-xs">{user.email}</p>
                 )}
               </div>
             </div>
           ) : (
-            <p className="text-sm font-medium">Menu</p>
+            <p className="text-ui font-medium">Menu</p>
           )}
         </SheetHeader>
+        <Separator />
 
-        <nav aria-label="Menu" className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Menu" className="flex-1 overflow-y-auto p-3">
           <ul className="flex flex-col gap-1">
             {navItems.map((item) => {
               const Icon = item.icon
@@ -205,10 +166,16 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
               return (
                 <li key={item.href}>
                   <SheetClose asChild>
-                    <Link href={item.href} className={mobileNavLinkClass(active)}>
-                      <Icon className="size-4" />
-                      {item.label}
-                    </Link>
+                    <Button
+                      asChild
+                      variant={active ? 'secondary' : 'ghost'}
+                      className="w-full justify-start"
+                    >
+                      <Link href={item.href} aria-current={active ? 'page' : undefined}>
+                        <Icon aria-hidden />
+                        {item.label}
+                      </Link>
+                    </Button>
                   </SheetClose>
                 </li>
               )
@@ -216,29 +183,45 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
             {user && (
               <li>
                 <SheetClose asChild>
-                  <Link href={SETTINGS_HREF} className={mobileNavLinkClass(false)}>
-                    <Settings className="size-4" />
-                    Configurações
-                  </Link>
+                  <Button asChild variant="ghost" className="w-full justify-start">
+                    <Link href={SETTINGS_HREF}>
+                      <Settings aria-hidden />
+                      Configurações
+                    </Link>
+                  </Button>
                 </SheetClose>
               </li>
             )}
           </ul>
         </nav>
 
-        <div className="border-border/60 flex flex-col gap-2 border-t px-5 py-4">
+        <Separator />
+        <div className="flex flex-col gap-2 p-4">
           {user ? (
-            <SheetClose asChild>
-              <Button asChild className="w-full">
-                <Link href={primaryCta.href}>
-                  {CtaIcon && <CtaIcon className="size-4" />}
-                  {primaryCta.label}
-                </Link>
+            <>
+              <SheetClose asChild>
+                <Button asChild className="w-full">
+                  <Link href={primaryCta.href}>
+                    {CtaIcon && <CtaIcon aria-hidden />}
+                    {primaryCta.label}
+                  </Link>
+                </Button>
+              </SheetClose>
+              <Button
+                variant="ghost"
+                className="w-full"
+                onClick={() => {
+                  setOpen(false)
+                  void signOut()
+                }}
+              >
+                <LogOut aria-hidden />
+                Sair
               </Button>
-            </SheetClose>
+            </>
           ) : (
             <Button
-              className="w-full rounded-full"
+              className="w-full"
               onClick={() => {
                 setOpen(false)
                 void signIn()
@@ -248,32 +231,8 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
               {signingIn ? 'Conectando…' : 'Entrar'}
             </Button>
           )}
-          <div className="flex items-center justify-end">
-            {user && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setOpen(false)
-                  void signOut()
-                }}
-                className="text-muted-foreground hover:text-foreground gap-2 rounded-full"
-              >
-                <LogOut className="size-4" />
-                Sair
-              </Button>
-            )}
-          </div>
         </div>
       </SheetContent>
     </Sheet>
   )
-}
-
-function mobileNavLinkClass(active: boolean) {
-  return `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-    active
-      ? 'bg-secondary text-foreground font-medium'
-      : 'text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-  }`
 }

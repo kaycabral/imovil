@@ -1,3 +1,4 @@
+import { Container } from '@cbrl/design'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { BrandMark } from './brand-mark'
@@ -5,8 +6,12 @@ import { CurrentYear } from './current-year'
 
 export function Footer() {
   return (
-    <footer className="border-border/60 mt-12 border-t">
-      <div className="text-muted-foreground mx-auto flex max-w-[1600px] flex-col gap-4 px-4 py-8 text-xs md:flex-row md:items-center md:justify-between md:px-6">
+    <footer className="mt-12 border-t">
+      <Container
+        size="xl"
+        gutter="md"
+        className="text-muted-foreground flex flex-col gap-4 py-8 text-xs md:flex-row md:items-center md:justify-between"
+      >
         <p className="text-foreground flex items-center gap-2 text-sm font-semibold">
           <BrandMark className="size-5" />
           Imovil
@@ -29,7 +34,7 @@ export function Footer() {
           </Suspense>{' '}
           · Imovil
         </p>
-      </div>
+      </Container>
     </footer>
   )
 }

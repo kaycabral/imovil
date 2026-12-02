@@ -1,3 +1,4 @@
+import { Button } from '@cbrl/design'
 import Image from 'next/image'
 
 type GalleryImage = { src: string; alt: string; span?: 'wide' | 'tall' | 'square' }
@@ -45,12 +46,11 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
               className="object-cover"
             />
             {i === 3 && (
-              <button
-                type="button"
-                className="bg-background text-foreground border-border/60 hover:bg-background/90 absolute right-3 bottom-3 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors"
-              >
-                Ver todas ({images.length})
-              </button>
+              <div className="absolute right-3 bottom-3">
+                <Button type="button" variant="secondary" size="sm">
+                  Ver todas ({images.length})
+                </Button>
+              </div>
             )}
           </figure>
         ))}

@@ -24,13 +24,13 @@ export function PropertyCard({ p, priority = false }: { p: Property; priority?: 
             alt={cover.alt}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="ease-standard object-cover transition-transform duration-500 group-hover:scale-105"
             priority={priority}
           />
         )}
-        <Badge className="bg-background/90 text-foreground absolute top-3 left-3 backdrop-blur-sm">
-          {propertyKindLabels[p.kind]}
-        </Badge>
+        <div className="absolute top-3 left-3">
+          <Badge variant="secondary">{propertyKindLabels[p.kind]}</Badge>
+        </div>
       </figure>
 
       <div className="mt-3 flex items-start justify-between gap-3">
@@ -38,7 +38,7 @@ export function PropertyCard({ p, priority = false }: { p: Property; priority?: 
           <p className="text-muted-foreground text-xs">
             {p.neighborhood}, {p.city}
           </p>
-          <h3 className="group-hover:text-primary mt-0.5 line-clamp-2 text-[0.95rem] leading-snug font-semibold tracking-tight transition-colors">
+          <h3 className="text-body mt-0.5 line-clamp-2 font-semibold tracking-tight underline-offset-4 group-hover:underline">
             {p.title}
           </h3>
         </div>
@@ -67,10 +67,8 @@ export function PropertyCard({ p, priority = false }: { p: Property; priority?: 
       <div className="mt-auto pt-3">
         {hasBadges && (
           <div className="mb-3 flex flex-wrap gap-1.5">
-            {p.petFriendly && (
-              <Badge className="bg-primary/10 text-primary hover:bg-primary/10">Aceita pet</Badge>
-            )}
-            {p.furnished && <Badge variant="secondary">Mobiliado</Badge>}
+            {p.petFriendly && <Badge tone="neutral">Aceita pet</Badge>}
+            {p.furnished && <Badge tone="neutral">Mobiliado</Badge>}
           </div>
         )}
         <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">

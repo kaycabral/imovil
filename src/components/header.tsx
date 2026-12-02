@@ -1,9 +1,11 @@
+import { Container } from '@cbrl/design'
+
 export function Header({ children }: { children: React.ReactNode }) {
   return (
-    <header className="border-border/60 bg-background border-b">
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-4 px-4 md:h-18 md:px-6">
+    <header className="bg-background border-b">
+      <Container size="xl" gutter="md" className="flex h-14 items-center justify-between gap-4">
         {children}
-      </div>
+      </Container>
     </header>
   )
 }

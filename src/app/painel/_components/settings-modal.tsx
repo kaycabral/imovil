@@ -83,6 +83,21 @@ export function SettingsModal({
   useEffect(() => {
     if (raw === LEGACY_CONTACT) open('conta')
   }, [raw, open])
+  // Ctrl/⌘+, opens the settings (as in the Claude app). It sets the section
+  // straight through the hook instead of `location.hash`: after a server
+  // action (the contact rows load through one) Next.js may write its stored
+  // URL back, and a hash write racing it can end with no `hashchange`, leaving
+  // the modal closed.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === ',' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault()
+        open('conta')
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
   if (raw === null) return null
   const section = raw === LEGACY_CONTACT ? 'conta' : raw
 

@@ -23,46 +23,50 @@ function renderBar() {
   )
 }
 
+async function pick(user: ReturnType<typeof userEvent.setup>, filter: RegExp, option: string) {
+  await user.click(screen.getByRole('button', { name: /Filtros/ }))
+  await user.click(await screen.findByRole('menuitem', { name: filter }))
+  await user.click(await screen.findByRole('menuitemradio', { name: option }))
+}
+
 beforeEach(() => {
   push.mockClear()
   search = ''
 })
 
 describe('FilterBar', () => {
-  it('writes the search and toggles to the URL', async () => {
+  it('writes the filters, the sort and the search to the URL', async () => {
     const user = userEvent.setup()
     renderBar()
 
-    await user.click(screen.getByRole('button', { name: 'Aceita pet' }))
+    await pick(user, /Pet/, 'Aceita pet')
     expect(push).toHaveBeenLastCalledWith('/imoveis?pet=1', { scroll: false })
-    await user.click(screen.getByRole('button', { name: 'Mobiliado' }))
-    await user.click(screen.getByRole('button', { name: 'Com vaga' }))
-    expect(push).toHaveBeenLastCalledWith('/imoveis?pet=1&furnished=1&parking=1', {
+    await pick(user, /Tipo/, 'unknown-kind')
+    expect(push).toHaveBeenLastCalledWith('/imoveis?kind=unknown-kind&pet=1', { scroll: false })
+
+    await user.click(screen.getByRole('button', { name: 'Mais barato' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Mais caro' }))
+    expect(push).toHaveBeenLastCalledWith('/imoveis?kind=unknown-kind&pet=1&sort=price-desc', {
       scroll: false,
     })
 
     await user.type(screen.getByLabelText('Busca'), 'x')
-    expect(push).toHaveBeenLastCalledWith('/imoveis?q=x&pet=1&furnished=1&parking=1', {
+    expect(push).toHaveBeenLastCalledWith('/imoveis?q=x&kind=unknown-kind&pet=1&sort=price-desc', {
       scroll: false,
     })
+    expect(screen.getByText('4 de 10 imóveis')).toBeInTheDocument()
   })
 
-  it('reads every filter from the URL and clears them', async () => {
+  it('reads every filter from the URL and clears them, keeping the search', async () => {
     const user = userEvent.setup()
     search =
       'q=casa&kind=apartment&bairro=Centro&rooms=2&max=3000&pet=1&furnished=1&parking=1&sort=price-desc'
     renderBar()
 
     expect(screen.getByLabelText('Busca')).toHaveValue('casa')
-    expect(screen.getByRole('button', { name: 'Aceita pet' })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
-    expect(push).toHaveBeenLastCalledWith('/imoveis', { scroll: false })
-    expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
-  })
-
-  it('shows no clear button without filters', () => {
-    renderBar()
-    expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Filtros (7)' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Limpar filtros' }))
+    expect(push).toHaveBeenLastCalledWith('/imoveis?q=casa&sort=price-desc', { scroll: false })
+    expect(screen.getByRole('button', { name: 'Filtros' })).toBeInTheDocument()
   })
 })

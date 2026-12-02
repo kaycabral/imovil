@@ -22,7 +22,6 @@ import {
 import { ChevronsUpDown, LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect } from 'react'
 import { openSettings, settingsHash, SettingsModal } from './settings-modal'
 
 /**
@@ -44,7 +43,6 @@ export function AppSidebar({
 }) {
   const pathname = usePathname()
   const signOut = useSignOut()
-  useSettingsShortcut()
 
   const sections: NavSection[] = [
     {
@@ -136,18 +134,4 @@ function AccountMenu({ account, wide = false }: { account: SettingsAccount; wide
       </DropdownMenuItem>
     </UserMenu>
   )
-}
-
-/** Ctrl/⌘+, opens the settings (as in the Claude app). */
-function useSettingsShortcut() {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === ',' && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault()
-        openSettings('conta')
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
 }
