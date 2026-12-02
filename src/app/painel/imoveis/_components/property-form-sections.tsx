@@ -3,6 +3,7 @@
 import { propertyKindLabels, type PropertyImage } from '@/shared'
 import {
   Button,
+  Dropzone,
   Input,
   Select,
   SelectContent,
@@ -12,7 +13,7 @@ import {
   Textarea,
 } from '@cbrl/design'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@cbrl/design/form'
-import { Loader2, Trash2, Upload } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import Image from 'next/image'
 import { type UseFormReturn } from 'react-hook-form'
 import { type PropertyFormValues } from '../_data/property-form-schema'
@@ -130,36 +131,13 @@ export function PropertyImagesSection({
   images: PropertyImage[]
   uploading: boolean
   imageError: string | null
-  handleFiles: (files: FileList | null) => void | Promise<void>
+  handleFiles: (files: readonly File[]) => void | Promise<void>
   removeImage: (image: PropertyImage) => void | Promise<void>
 }) {
   return (
     <Section title="Imagens">
       <div className="flex flex-col gap-3">
-        {images.length === 0 ? (
-          <label className="border-border hover:border-interactive flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-sm transition-colors">
-            {uploading ? (
-              <Loader2 className="text-muted-foreground size-5 animate-spin" />
-            ) : (
-              <Upload className="text-muted-foreground size-5" />
-            )}
-            <span className="text-muted-foreground">
-              {uploading ? 'Enviando…' : 'Clique ou arraste imagens aqui (máx. 5 MB cada)'}
-            </span>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              aria-label="Adicionar imagens"
-              disabled={uploading}
-              onChange={(e) => {
-                void handleFiles(e.target.files)
-                e.target.value = ''
-              }}
-            />
-          </label>
-        ) : (
+        {images.length > 0 && (
           <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
             {images.map((img) => (
               <div
@@ -180,27 +158,19 @@ export function PropertyImagesSection({
                 </div>
               </div>
             ))}
-            <label className="border-border hover:border-interactive text-muted-foreground flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed p-3 text-center text-xs transition-colors">
-              {uploading ? (
-                <Loader2 className="size-5 animate-spin" />
-              ) : (
-                <Upload className="size-5" />
-              )}
-              <span>{uploading ? 'Enviando…' : 'Adicionar'}</span>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                disabled={uploading}
-                onChange={(e) => {
-                  void handleFiles(e.target.files)
-                  e.target.value = ''
-                }}
-              />
-            </label>
           </div>
         )}
+        {/* No `accept`/`maxSize` filter here: the hook validates each file and
+            toasts the reason, so rejected files still get feedback. */}
+        <Dropzone
+          multiple
+          disabled={uploading}
+          aria-label="Adicionar imagens"
+          hint="Imagens de até 5 MB cada"
+          onFiles={(files) => void handleFiles(files)}
+        >
+          {uploading ? 'Enviando…' : 'Arraste imagens aqui ou clique para selecionar'}
+        </Dropzone>
         {imageError && <p className="text-destructive text-sm">{imageError}</p>}
       </div>
     </Section>

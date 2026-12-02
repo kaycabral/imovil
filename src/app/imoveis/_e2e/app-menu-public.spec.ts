@@ -17,7 +17,7 @@ test.describe('mobile sheet (logged out)', () => {
     // Click Entrar should redirect straight to the Google sign-in (no
     // intermediate dialog), coming back to the page the visitor was on.
     const signIn = waitForGoogleSignIn(page)
-    await sheet.getByRole('button', { name: 'Entrar' }).click()
+    await sheet.getByRole('button', { name: 'Continuar com Google' }).click()
     await expect(signIn).resolves.toEqual({ callbackPath: '/auth/callback', next: '/imoveis' })
   })
 })

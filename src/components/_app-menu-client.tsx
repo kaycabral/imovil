@@ -12,6 +12,7 @@ import {
   Button,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  GoogleIcon,
   initials,
   Separator,
   Sheet,
@@ -21,6 +22,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  SocialButton,
   UserMenu,
 } from '@cbrl/design'
 import type { LucideIcon } from 'lucide-react'
@@ -220,16 +222,16 @@ function MobileCluster({ features, primaryCta }: { features: Features; primaryCt
               </Button>
             </>
           ) : (
-            <Button
-              className="w-full"
+            <SocialButton
+              icon={<GoogleIcon />}
               onClick={() => {
                 setOpen(false)
                 void signIn()
               }}
               disabled={signingIn}
             >
-              {signingIn ? 'Conectando…' : 'Entrar'}
-            </Button>
+              {signingIn ? 'Conectando…' : 'Continuar com Google'}
+            </SocialButton>
           )}
         </div>
       </SheetContent>

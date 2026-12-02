@@ -14,12 +14,6 @@ import {
   Banner,
   BannerDescription,
   BannerTitle,
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
   Button,
   Card,
   CardContent,
@@ -28,11 +22,11 @@ import {
 import { readBackend } from '@cbrl/next/server'
 import { Bus, Car, MapPin, Package, PawPrint } from 'lucide-react'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache, Suspense } from 'react'
 import { Broker } from './_components/broker'
 import { Gallery } from './_components/gallery'
+import { PropertyDetailHeader } from './_components/property-detail-header'
 import { PropertyMap } from './_components/property-map'
 
 type PageProps = { params: Promise<{ slug: string }> }
@@ -110,7 +104,12 @@ async function PropertyContent({ params }: PageProps) {
       {showOwnerStatusNotice && <OwnerStatusBanner status={property.status} />}
       <Container asChild gutter="md" className="flex-1 py-5 md:py-8">
         <article>
-          <Breadcrumbs property={property} />
+          <PropertyDetailHeader
+            id={property.id}
+            city={property.city}
+            neighborhood={property.neighborhood}
+            isOwner={isOwner}
+          />
           <TitleBlock property={property} />
           <Gallery images={property.images} />
           <div className="mt-10 grid gap-10 md:mt-12 md:grid-cols-[1fr_380px] md:gap-12">
@@ -166,29 +165,9 @@ function OwnerStatusBanner({ status }: { status: Property['status'] }) {
   )
 }
 
-function Breadcrumbs({ property }: { property: Property }) {
-  return (
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link href="/imoveis">Imóveis</Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>{property.city}</BreadcrumbItem>
-        <BreadcrumbSeparator />
-        <BreadcrumbItem>
-          <BreadcrumbPage>{property.neighborhood}</BreadcrumbPage>
-        </BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
-  )
-}
-
 function TitleBlock({ property }: { property: Property }) {
   return (
-    <section className="mt-3">
+    <section className="mt-2">
       <h1 className="font-display text-display md:text-hero break-words">{property.title}</h1>
       <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1.5">
