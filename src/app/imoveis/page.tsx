@@ -97,12 +97,7 @@ function Listing({ all, filtered, neighborhoods, kinds }: ListingProps) {
 function Hero() {
   return (
     <section className="pb-2 md:pb-4">
-      <h1
-        className="leading-tight tracking-tight"
-        style={{ fontSize: 'clamp(1.75rem, 3.8vw, 2.75rem)', fontWeight: 700 }}
-      >
-        Alugue em Manaus
-      </h1>
+      <h1 className="font-display text-display md:text-hero">Alugue em Manaus</h1>
       <p className="text-muted-foreground mt-2 max-w-[52ch] text-sm md:text-base">
         Imóveis curados por corretores, com preço total, bairro e pet-friendly logo no topo. Fala
         com a gente direto no WhatsApp.

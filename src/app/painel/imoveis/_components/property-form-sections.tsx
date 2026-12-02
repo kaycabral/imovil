@@ -136,7 +136,7 @@ export function PropertyImagesSection({
     <Section title="Imagens">
       <div className="flex flex-col gap-3">
         {images.length === 0 ? (
-          <label className="border-border hover:border-primary flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-sm transition-colors">
+          <label className="border-border hover:border-interactive flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-sm transition-colors">
             {uploading ? (
               <Loader2 className="text-muted-foreground size-5 animate-spin" />
             ) : (
@@ -176,7 +176,7 @@ export function PropertyImagesSection({
                 </button>
               </div>
             ))}
-            <label className="border-border hover:border-primary text-muted-foreground flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed p-3 text-center text-xs transition-colors">
+            <label className="border-border hover:border-interactive text-muted-foreground flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed p-3 text-center text-xs transition-colors">
               {uploading ? (
                 <Loader2 className="size-5 animate-spin" />
               ) : (

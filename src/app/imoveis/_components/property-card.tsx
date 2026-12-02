@@ -14,7 +14,7 @@ export function PropertyCard({ p, priority = false }: { p: Property; priority?: 
     <Link
       href={{ pathname: '/imoveis/[slug]', query: {} }}
       as={`/imoveis/${p.slug}`}
-      className="group focus-visible:ring-primary/50 flex h-full flex-col rounded-xl focus:outline-none focus-visible:ring-2"
+      className="group focus-visible:ring-interactive/50 flex h-full flex-col rounded-xl focus:outline-none focus-visible:ring-2"
       aria-label={p.title}
     >
       <figure className="bg-muted relative aspect-[4/3] overflow-hidden rounded-xl">

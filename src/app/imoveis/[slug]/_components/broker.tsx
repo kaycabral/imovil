@@ -30,7 +30,7 @@ export function Broker({ name, role, creci, whatsappUrl, avatar }: Props) {
 
         <Button asChild className="bg-wa text-wa-foreground hover:bg-wa/90 mt-5 w-full">
           <a href={whatsappUrl} target="_blank" rel="noreferrer">
-            <WhatsappIcon className="size-[18px]" />
+            <WhatsappIcon className="size-4.5" />
             Falar no WhatsApp
           </a>
         </Button>
