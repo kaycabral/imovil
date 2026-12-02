@@ -166,6 +166,7 @@ export function PropertyImagesSection({
           multiple
           disabled={uploading}
           aria-label="Adicionar imagens"
+          inputLabel="Fotos do imóvel"
           hint="Imagens de até 5 MB cada"
           onFiles={(files) => void handleFiles(files)}
         >
