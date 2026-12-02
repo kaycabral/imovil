@@ -4,7 +4,7 @@ import { Card, CardContent, Main, PageHeaderSkeleton, Skeleton } from '@cbrl/des
 export default function NewPropertyLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton titleWidth="w-40" descriptionWidth="w-80" />
+      <PageHeaderSkeleton titleWidth="w-40" />
 
       <div className="flex flex-col gap-6">
         {/* Anúncio: 2 selects lado a lado + título full + subtítulo + descrição */}

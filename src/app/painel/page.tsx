@@ -17,21 +17,13 @@ export default async function DashboardOverviewPage() {
   await connection()
   const user = await getServerUser()
   const features = getFeatures()
-  // `name` rides the DecodedIdToken index signature (`[key: string]: any`),
-  // so narrow it at the read boundary before splitting.
-  const userName = typeof user?.name === 'string' ? user.name : null
-  const firstName = userName?.split(/\s+/)[0] ?? user?.email?.split('@')[0] ?? null
-  const greeting = firstName ? `Olá, ${firstName}.` : 'Olá.'
 
   const properties = user ? await listProperties(user.id, { ownerId: user.id }) : []
   const recentProperties = properties.slice(0, 4)
 
   return (
     <Main>
-      <PageHeader
-        title="Painel"
-        description={`${greeting} Aqui está o resumo do seu portfólio hoje.`}
-      />
+      <PageHeader title="Painel" />
       {features.leads ? (
         <LeadsAwareDashboard
           viewerId={user?.id ?? null}

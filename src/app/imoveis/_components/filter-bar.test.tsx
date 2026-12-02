@@ -55,7 +55,7 @@ describe('FilterBar', () => {
       scroll: false,
     })
 
-    await user.type(screen.getByLabelText('Busca'), 'x')
+    await user.type(screen.getByRole('searchbox', { name: 'Busca' }), 'x{Enter}')
     expect(push).toHaveBeenLastCalledWith('/imoveis?q=x&kind=unknown-kind&pet=1&sort=price-desc', {
       scroll: false,
     })
@@ -68,7 +68,7 @@ describe('FilterBar', () => {
       'q=casa&kind=apartment&bairro=Centro&rooms=2&max=3000&pet=1&furnished=1&parking=1&sort=price-desc'
     renderBar()
 
-    expect(screen.getByLabelText('Busca')).toHaveValue('casa')
+    expect(screen.getByRole('searchbox', { name: 'Busca' })).toHaveValue('casa')
     await user.click(screen.getByRole('button', { name: 'Filtros (7)' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Limpar filtros' }))
     expect(push).toHaveBeenLastCalledWith('/imoveis?q=casa&sort=price-desc', { scroll: false })

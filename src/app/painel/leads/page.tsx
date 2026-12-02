@@ -44,7 +44,6 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
     <Main>
       <PageHeader
         title="Leads"
-        description="Interessados nos seus imóveis. Atualize status conforme conversa avança."
         actions={
           <FilterMenu
             path="/painel/leads"
