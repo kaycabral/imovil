@@ -54,19 +54,15 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
       />
       <LeadList
         leads={rows}
-        empty={
-          selected === ALL
-            ? {
-                title: 'Nenhum lead ainda',
-                description:
-                  'Assim que algum cliente entrar em contato pelos imóveis, aparece aqui.',
-              }
-            : {
-                title: 'Nenhum lead nesse status',
-                description: 'Ajuste o filtro para ver outros leads.',
-                action: { label: 'Ver todos', href: '/painel/leads' },
-              }
-        }
+        isFiltered={selected !== ALL}
+        empty={{
+          title: 'Nenhum lead ainda',
+          description: 'Assim que algum cliente entrar em contato pelos imóveis, aparece aqui.',
+        }}
+        filteredEmpty={{
+          title: 'Nenhum lead corresponde a esses filtros.',
+          action: { label: 'Limpar filtros', href: '/painel/leads' },
+        }}
       />
     </Main>
   )

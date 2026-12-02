@@ -32,10 +32,15 @@ export function PropertyList({
   properties,
   showLeads,
   empty,
+  filteredEmpty,
+  isFiltered,
 }: {
   properties: readonly Property[]
   showLeads: boolean
   empty: EmptyStateProps
+  /** Shown instead of `empty` while a filter is on. */
+  filteredEmpty?: EmptyStateProps
+  isFiltered?: boolean
 }) {
   return (
     <List<Property>
@@ -43,6 +48,8 @@ export function PropertyList({
       getKey={(p) => p.id}
       linkComponent={Link}
       empty={empty}
+      filteredEmpty={filteredEmpty}
+      isFiltered={isFiltered}
       renderItem={(p) => ({
         leading: <PropertyCover p={p} />,
         title: p.title,

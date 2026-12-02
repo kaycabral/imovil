@@ -11,10 +11,15 @@ async function filterOutDraft(page: Page, title: string) {
   await expect(row).toContainText('Rascunho')
 
   await page.getByRole('button', { name: 'Filtros' }).click()
-  await page.getByRole('menuitem', { name: /Status/ }).click()
+  // Phones drill into each filter; larger screens list the options flat.
+  if ((page.viewportSize()?.width ?? 1280) < 768) {
+    await page.getByRole('menuitem', { name: /Status/ }).click()
+  }
   await page.getByRole('menuitemradio', { name: /Publicados/ }).click()
   await expect(page).toHaveURL(/status=published/)
   await expect(row).toHaveCount(0)
+  // Picking keeps the filter menu open (DS): close it before moving on.
+  if (await page.getByRole('menu').count()) await page.keyboard.press('Escape')
 
   await page.getByRole('link', { name: 'Criar imóvel' }).click()
   await expect(page).toHaveURL(/\/painel\/imoveis\/novo$/)

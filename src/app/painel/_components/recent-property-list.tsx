@@ -19,7 +19,8 @@ export function RecentPropertyList({ properties }: { properties: readonly Proper
       linkComponent={Link}
       empty={{
         title: 'Nenhum imóvel ainda',
-        description: 'Crie o primeiro imóvel em "Meus imóveis".',
+        description: 'Crie o primeiro imóvel para começar a anunciar.',
+        action: { label: 'Criar imóvel', href: '/painel/imoveis/novo' },
       }}
       renderItem={(p) => ({
         leading: <PropertyCover p={p} />,

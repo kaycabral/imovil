@@ -31,12 +31,11 @@ beforeEach(() => {
 })
 
 describe('FilterMenu', () => {
-  it('mostra cada filtro como "Label / valor" e escreve a escolha na URL', async () => {
+  it('lista as opções em seções e escreve a escolha na URL', async () => {
     const user = userEvent.setup()
     render(<FilterMenu path="/painel/imoveis" filters={[statusFilter(ALL)]} />)
 
     await user.click(screen.getByRole('button', { name: /Filtros/ }))
-    await user.click(await screen.findByRole('menuitem', { name: /Status/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Publicados (2)' }))
 
     expect(replace).toHaveBeenCalledWith('/painel/imoveis?status=published', { scroll: false })
@@ -48,13 +47,12 @@ describe('FilterMenu', () => {
     render(<FilterMenu path="/painel/leads" filters={[statusFilter('draft')]} />)
 
     await user.click(screen.getByRole('button', { name: /Filtros/ }))
-    await user.click(await screen.findByRole('menuitem', { name: /Status/ }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Todos (3)' }))
 
     expect(replace).toHaveBeenCalledWith('/painel/leads?page=2', { scroll: false })
   })
 
-  it('"Limpar filtros" volta para a página sem filtros e fica desabilitado sem filtro', async () => {
+  it('"Limpar filtros" volta para a página sem filtros e só aparece com filtro', async () => {
     const user = userEvent.setup()
     search = 'status=draft'
     const { unmount } = render(
@@ -68,9 +66,7 @@ describe('FilterMenu', () => {
 
     render(<FilterMenu path="/painel/imoveis" filters={[statusFilter(ALL)]} />)
     await user.click(screen.getByRole('button', { name: /Filtros/ }))
-    expect(await screen.findByRole('menuitem', { name: 'Limpar filtros' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
+    await screen.findByRole('menuitemradio', { name: 'Publicados (2)' })
+    expect(screen.queryByRole('menuitem', { name: 'Limpar filtros' })).not.toBeInTheDocument()
   })
 })

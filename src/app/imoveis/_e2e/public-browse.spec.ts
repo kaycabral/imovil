@@ -51,7 +51,7 @@ test.describe('without properties', () => {
 
   test('shows empty state when no property matches filters', async ({ page }) => {
     await page.goto('/imoveis?max=1&rooms=10')
-    await expect(page.getByText('Nenhum imóvel com esses filtros')).toBeVisible()
+    await expect(page.getByText('Nenhum imóvel corresponde a esses filtros.')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Limpar filtros' })).toBeVisible()
   })
 })

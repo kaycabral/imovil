@@ -1,8 +1,7 @@
 'use client'
 
 import { EmptyState, type EmptyStateSuggestion } from '@cbrl/design'
-import { Search, X } from 'lucide-react'
-import Link from 'next/link'
+import { X } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
 // Filters worth loosening first, in the order a renter usually gives up on them.
@@ -40,11 +39,8 @@ export function ListingEmpty() {
   return (
     <EmptyState
       className="mt-10"
-      variant="plain"
-      icon={<Search />}
-      title="Nenhum imóvel com esses filtros"
-      description="Tenta afrouxar algum filtro ou limpar tudo e começar de novo."
-      actionSlot={<Link href="/imoveis">Limpar filtros</Link>}
+      title="Nenhum imóvel corresponde a esses filtros."
+      action={{ label: 'Limpar filtros', href: '/imoveis' }}
       suggestions={suggestions.length > 0 ? suggestions : undefined}
       suggestionsLabel="Sugestões para ampliar a busca"
     />

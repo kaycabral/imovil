@@ -26,7 +26,6 @@ test('broker publishes a draft property from the list menu', async ({ page, seed
 
   // The filter menu writes the status to the URL: drafts no longer list it.
   await page.getByRole('button', { name: 'Filtros' }).click()
-  await page.getByRole('menuitem', { name: /Status/ }).click()
   await page.getByRole('menuitemradio', { name: /Rascunho/ }).click()
   await expect(page).toHaveURL(/status=draft/)
   await expect(row).toHaveCount(0)

@@ -23,7 +23,7 @@ describe('ListingEmpty', () => {
     const user = userEvent.setup()
     render(<ListingEmpty />)
 
-    expect(screen.getByText('Nenhum imóvel com esses filtros')).toBeInTheDocument()
+    expect(screen.getByText('Nenhum imóvel corresponde a esses filtros.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Tirar a palavra-chave/ })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Tirar o limite de preço/ }))

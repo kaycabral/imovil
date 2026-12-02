@@ -57,6 +57,8 @@ export function FilterMenu({
 
   return (
     <DesignFilterMenu
+      // Few filters with few options each: Claude's "Agendados" flat sections.
+      layout="flat"
       activeCount={filters.filter((f) => f.value !== ALL).length}
       onClear={clear}
       filters={filters.map((f) => ({
