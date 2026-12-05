@@ -1,4 +1,5 @@
 import { AutoSignIn } from '@/components/auto-sign-in'
+import { splashStartupImages } from '@/lib/pwa/splash-screens'
 import { siteUrl } from '@/lib/site-url'
 import { ThemeProvider, Toaster } from '@cbrl/design'
 import { WebAnalytics } from '@cbrl/next/analytics'
@@ -15,6 +16,12 @@ export const metadata: Metadata = {
   description:
     'Aluguel de imóveis com tudo o que importa no topo: preço total, bairro, distância e pet.',
   applicationName: 'Imovil',
+  appleWebApp: {
+    capable: true,
+    title: 'Imovil',
+    statusBarStyle: 'default',
+    startupImage: splashStartupImages(),
+  },
   openGraph: {
     type: 'website',
     locale: 'pt_BR',

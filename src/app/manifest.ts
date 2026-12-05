@@ -6,7 +6,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'Imovil',
     description:
       'Aluguel de imóveis com tudo o que importa no topo: preço total, bairro, distância e pet.',
+    id: '/imoveis',
     start_url: '/imoveis',
+    scope: '/',
     display: 'standalone',
     background_color: '#ffffff',
     theme_color: '#C8502D',
