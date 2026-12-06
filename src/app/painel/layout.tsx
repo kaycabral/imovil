@@ -27,7 +27,7 @@ async function SignedIn({ children }: { children: React.ReactNode }) {
   const user = await getServerUser()
   if (!user) {
     const next = (await headers()).get('x-pathname') ?? '/painel'
-    redirect(`/imoveis?login=1&next=${encodeURIComponent(next)}`)
+    redirect(`/login?next=${encodeURIComponent(next)}`)
   }
   const account = { name: user.name, email: user.email, avatarUrl: user.avatarUrl }
   return (
