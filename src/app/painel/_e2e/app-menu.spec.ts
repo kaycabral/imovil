@@ -1,4 +1,3 @@
-import { waitForGoogleSignIn } from '@e2e/auth'
 import { expect, test } from '@e2e/fixtures'
 
 test.use({ authAsBroker: true })
@@ -26,10 +25,9 @@ test.describe('mobile sheet', () => {
 
     await expect(page).toHaveURL(/\/imoveis(\?|$)/)
 
-    // Session cookie cleared — hitting /painel should start the sign-in again.
-    const signIn = waitForGoogleSignIn(page)
+    // Session cookie cleared — hitting /painel goes back to the login.
     await page.goto('/painel')
-    await expect(signIn).resolves.toEqual({ callbackPath: '/auth/callback', next: '/painel' })
+    await expect(page).toHaveURL('/login?next=%2Fpainel')
   })
 })
 
@@ -50,9 +48,8 @@ test.describe('desktop sidebar', () => {
 
     await expect(page).toHaveURL(/\/imoveis(\?|$)/)
 
-    // Session cookie cleared — hitting /painel should start the sign-in again.
-    const signIn = waitForGoogleSignIn(page)
+    // Session cookie cleared — hitting /painel goes back to the login.
     await page.goto('/painel')
-    await expect(signIn).resolves.toEqual({ callbackPath: '/auth/callback', next: '/painel' })
+    await expect(page).toHaveURL('/login?next=%2Fpainel')
   })
 })

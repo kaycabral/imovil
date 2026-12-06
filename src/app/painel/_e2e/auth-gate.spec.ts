@@ -1,14 +1,12 @@
-import { waitForGoogleSignIn } from '@e2e/auth'
 import { expect, test } from '@playwright/test'
 
-// Logged out: the painel layout redirects to `/imoveis?login=1&next=…` and
-// AutoSignIn starts the Google sign-in, carrying the page as `next`.
+// Logged out: the painel layout redirects to `/login?next=…`, keeping the page.
 test.describe('painel auth gate', () => {
   for (const path of ['/painel', '/painel/imoveis', '/painel/imoveis/novo']) {
-    test(`redireciona ${path} não-autenticado para o login Google`, async ({ page }) => {
-      const signIn = waitForGoogleSignIn(page)
+    test(`redireciona ${path} não-autenticado para o login`, async ({ page }) => {
       await page.goto(path)
-      await expect(signIn).resolves.toEqual({ callbackPath: '/auth/callback', next: path })
+      await expect(page).toHaveURL(`/login?next=${encodeURIComponent(path)}`)
+      await expect(page.getByRole('heading', { name: 'Entre na sua conta' })).toBeVisible()
     })
   }
 })

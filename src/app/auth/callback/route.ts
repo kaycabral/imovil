@@ -8,6 +8,6 @@ import { authCallbackRoute } from '@cbrl/supabase/routes'
  */
 export const GET = authCallbackRoute({
   defaultNext: '/painel',
-  failurePath: '/imoveis?login_error=1',
+  failurePath: '/login?error=auth',
   onError: (error) => logger.warn('auth code exchange failed', { err: error }),
 })

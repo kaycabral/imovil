@@ -58,3 +58,26 @@ describe('proxy', () => {
     expect((await proxy(request('/imoveis/casa'))).status).toBe(200)
   })
 })
+
+describe('proxy — signed-in login visit', () => {
+  const signedIn = (path: string) =>
+    new NextRequest(new URL(path, 'http://imovil.test'), {
+      headers: { cookie: 'sb-imovil-auth-token=session' },
+    })
+
+  it('sends a signed-in visit to the login on to next', async () => {
+    const response = await proxy(signedIn('/login?next=%2Fpainel%2Fimoveis'))
+    expect(response.headers.get('location')).toBe('http://imovil.test/painel/imoveis')
+    expect(response.cookies.get('sb-token')?.value).toBe('rotated')
+  })
+
+  it('falls back to the painel when next is off-site', async () => {
+    const response = await proxy(signedIn('/login?next=https%3A%2F%2Fevil.test'))
+    expect(response.headers.get('location')).toBe('http://imovil.test/painel')
+  })
+
+  it('shows the login to a visitor without a session', async () => {
+    const response = await proxy(request('/login?next=%2Fpainel'))
+    expect(response.headers.get('location')).toBeNull()
+  })
+})

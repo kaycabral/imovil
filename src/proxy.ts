@@ -1,6 +1,7 @@
 import { getPropertyVisibility, type Database, type ImovilClient } from '@/db'
 import { isPropertyNotFound, propertySlugFromPath } from '@/lib/proxy/property-gate'
 import { logger } from '@cbrl/log'
+import { safeNext } from '@cbrl/next'
 import { supabasePublicConfig } from '@cbrl/supabase'
 import { updateSession } from '@cbrl/supabase/proxy'
 import { createServerClient } from '@supabase/ssr'
@@ -14,6 +15,13 @@ export async function proxy(request: NextRequest) {
     requestHeaders,
     onError: (error) => logger.warn('session refresh failed', { err: error }),
   })
+
+  const login = signedInLoginDestination(request)
+  if (login !== null) {
+    const redirect = NextResponse.redirect(new URL(login, request.url))
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie)
+    return redirect
+  }
 
   const slug = propertySlugFromPath(request.nextUrl.pathname)
   if (slug === null) return response
@@ -60,6 +68,16 @@ function dataClients(
       cookies: { getAll: () => request.cookies.getAll(), setAll: () => {} },
     }),
   }
+}
+
+function signedInLoginDestination(request: NextRequest): string | null {
+  if (request.method !== 'GET' || request.nextUrl.pathname !== '/login') return null
+  const signedIn = request.cookies
+    .getAll()
+    .some(
+      ({ name, value }) => name.startsWith('sb-') && name.includes('-auth-token') && value !== '',
+    )
+  return signedIn ? safeNext(request.nextUrl.searchParams.get('next'), '/painel') : null
 }
 
 export const config = {

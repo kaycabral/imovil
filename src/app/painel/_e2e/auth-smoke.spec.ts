@@ -4,7 +4,7 @@ test.use({ authAsBroker: true })
 
 // Infra smoke: proves storageState from auth.setup loads an authenticated
 // session into the browser and the broker can reach /painel without being
-// bounced to /imoveis?login=1.
+// bounced to the login.
 test('broker session loads /painel authenticated', async ({ page }) => {
   await page.goto('/painel/imoveis')
   await expect(page).toHaveURL(/\/painel\/imoveis$/)
