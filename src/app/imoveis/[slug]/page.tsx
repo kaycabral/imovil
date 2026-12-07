@@ -1,8 +1,7 @@
 import { AppMenu } from '@/components/app-menu'
 import { BackendUnavailable } from '@/components/backend-unavailable'
-import { BrandLink } from '@/components/brand-link'
 import { Footer } from '@/components/footer'
-import { Header } from '@/components/header'
+import { ImovilBrand } from '@/components/imovil-brand'
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug } from '@/lib/db'
 import { getBrokerById } from '@/lib/properties/broker'
@@ -18,6 +17,7 @@ import {
   Card,
   CardContent,
   Container,
+  SiteHeader,
 } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
 import { Bus, Car, MapPin, Package, PawPrint } from 'lucide-react'
@@ -64,10 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default function PropertyPage({ params }: PageProps) {
   return (
     <main className="flex flex-col">
-      <Header>
-        <BrandLink className="text-title font-semibold tracking-tight">Imovil</BrandLink>
-        <AppMenu />
-      </Header>
+      <SiteHeader brand={<ImovilBrand />} actions={<AppMenu />} />
       <Suspense fallback={<div className="flex-1" />}>
         <PropertyContent params={params} />
       </Suspense>

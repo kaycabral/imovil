@@ -1,11 +1,10 @@
 import { AppMenu } from '@/components/app-menu'
 import { BackendUnavailable } from '@/components/backend-unavailable'
-import { BrandLink } from '@/components/brand-link'
 import { Footer } from '@/components/footer'
-import { Header } from '@/components/header'
+import { ImovilBrand } from '@/components/imovil-brand'
 import { listProperties } from '@/lib/db'
 import type { Property } from '@/shared'
-import { Container } from '@cbrl/design'
+import { Container, SiteHeader } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
@@ -27,10 +26,7 @@ type SearchParams = Promise<ListingFilters>
 export default function ListingPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <main className="flex flex-col">
-      <Header>
-        <BrandLink className="text-title font-semibold tracking-tight">Imovil</BrandLink>
-        <AppMenu />
-      </Header>
+      <SiteHeader brand={<ImovilBrand />} actions={<AppMenu />} />
       <Container size="xl" gutter="md" className="flex-1 py-5 md:py-8">
         <Hero />
         <Suspense fallback={null}>

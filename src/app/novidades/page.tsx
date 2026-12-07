@@ -1,9 +1,8 @@
 import { AppMenu } from '@/components/app-menu'
-import { BrandLink } from '@/components/brand-link'
 import { Footer } from '@/components/footer'
-import { Header } from '@/components/header'
+import { ImovilBrand } from '@/components/imovil-brand'
 import { listReleases, type Release } from '@/lib/db'
-import { Container } from '@cbrl/design'
+import { Container, SiteHeader } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -80,10 +79,7 @@ async function ReleaseList() {
 export default function NovidadesPage() {
   return (
     <main className="flex flex-col">
-      <Header>
-        <BrandLink className="text-base font-bold tracking-tight md:text-lg">Imovil</BrandLink>
-        <AppMenu />
-      </Header>
+      <SiteHeader brand={<ImovilBrand />} actions={<AppMenu />} />
       <Container gutter="md" className="flex-1 py-12 md:py-20">
         <header className="mx-auto max-w-3xl">
           <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
