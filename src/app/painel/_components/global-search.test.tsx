@@ -18,10 +18,10 @@ const pages = [
   { href: '/painel' as const, label: 'Painel', shortLabel: 'Início', icon: LayoutDashboard },
 ]
 
+const onOpenChange = vi.fn<(open: boolean) => void>()
+
 function renderSearch() {
-  const onOpenChange = vi.fn<(open: boolean) => void>()
   render(<GlobalSearch open onOpenChange={onOpenChange} pages={pages} />)
-  return onOpenChange
 }
 
 beforeEach(() => {
@@ -39,7 +39,7 @@ describe('GlobalSearch', () => {
   })
 
   it('"Novo imóvel" abre o dialog de criação e fecha a busca', async () => {
-    const onOpenChange = renderSearch()
+    renderSearch()
     await userEvent.click(await screen.findByRole('option', { name: /Novo imóvel/ }))
     expect(routerPush).toHaveBeenCalledWith('/painel/imoveis/novo')
     expect(onOpenChange).toHaveBeenCalledWith(false)
