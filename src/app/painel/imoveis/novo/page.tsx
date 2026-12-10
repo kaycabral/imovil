@@ -1,7 +1,8 @@
 import { getServerUser } from '@/lib/auth/server'
 import { getProfile } from '@/lib/db'
-import { Main, PageHeader } from '@cbrl/design'
 import type { Metadata } from 'next'
+import { connection } from 'next/server'
+import { PropertiesScreen } from '../_components/properties-screen'
 import { PropertyForm, type PropertyFormProfile } from '../_components/property-form'
 
 export const metadata: Metadata = {
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 }
 
 export default async function NewPropertyPage() {
+  // Per-request page (session read looks at the clock), like the list behind it.
+  await connection()
   const user = await getServerUser()
   const stored = user ? await getProfile(user.id, user.id) : null
   const profile: PropertyFormProfile = {
@@ -18,9 +21,8 @@ export default async function NewPropertyPage() {
   }
 
   return (
-    <Main>
-      <PageHeader title="Novo imóvel" />
+    <PropertiesScreen>
       <PropertyForm profile={profile} />
-    </Main>
+    </PropertiesScreen>
   )
 }

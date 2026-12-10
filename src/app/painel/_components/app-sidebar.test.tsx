@@ -6,7 +6,15 @@ import { AppSidebar } from './app-sidebar'
 
 const signOut = vi.fn<() => Promise<void>>()
 vi.mock('@/hooks/use-sign-out', () => ({ useSignOut: () => signOut }))
-vi.mock('next/navigation', () => ({ usePathname: () => '/painel' }))
+const routerPush = vi.fn<(href: string) => void>()
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/painel',
+  useRouter: () => ({ push: (href: string) => routerPush(href), refresh: vi.fn() }),
+}))
+
+const loadMyProperties =
+  vi.fn<() => Promise<{ id: string; title: string; neighborhood: string; status: 'published' }[]>>()
+vi.mock('@/app/actions/properties', () => ({ loadMyProperties: () => loadMyProperties() }))
 
 const loadBrokerContact = vi.fn<() => Promise<LoadBrokerContactResult>>()
 vi.mock('@/app/actions/profile', () => ({
@@ -41,14 +49,26 @@ function goTo(hash: string) {
 beforeEach(() => {
   signOut.mockResolvedValue()
   loadBrokerContact.mockResolvedValue({ ok: true, data: { phone: '', creci: '' } })
+  loadMyProperties.mockResolvedValue([
+    { id: 'p1', title: 'Casa nas Flores', neighborhood: 'Flores', status: 'published' },
+  ])
   window.history.replaceState(null, '', '/painel')
 })
 afterEach(() => vi.resetAllMocks())
 
 describe('AppSidebar', () => {
-  it('não leva ação de criar no shell (fica na página de imóveis)', () => {
+  it('mostra o nome do app e o "+" de Novo imóvel na linha de Meus imóveis', async () => {
     renderShell()
-    expect(screen.queryByRole('link', { name: 'Criar imóvel' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Novo imóvel' }))
+    expect(routerPush).toHaveBeenCalledWith('/painel/imoveis/novo')
+  })
+
+  it('Ctrl+K abre a busca com os imóveis do corretor; escolher um abre o editor', async () => {
+    renderShell()
+    await userEvent.keyboard('{Control>}k{/Control}')
+    const option = await screen.findByRole('option', { name: /Casa nas Flores/ })
+    await userEvent.click(option)
+    expect(routerPush).toHaveBeenCalledWith('/painel/imoveis/p1/editar')
   })
 
   it('Ctrl+, abre as configurações na conta', async () => {
@@ -84,6 +104,9 @@ describe('AppSidebar', () => {
 
   it('o link antigo da seção Contato abre a conta', async () => {
     loadBrokerContact.mockResolvedValue({ ok: true, data: { phone: '', creci: '' } })
+    loadMyProperties.mockResolvedValue([
+      { id: 'p1', title: 'Casa nas Flores', neighborhood: 'Flores', status: 'published' },
+    ])
     renderShell()
     goTo('#configuracoes/contato')
 
@@ -106,6 +129,9 @@ describe('AppSidebar', () => {
   it('excluir conta pede confirmação e mostra o erro da action', async () => {
     const user = userEvent.setup()
     loadBrokerContact.mockResolvedValue({ ok: true, data: { phone: '', creci: '' } })
+    loadMyProperties.mockResolvedValue([
+      { id: 'p1', title: 'Casa nas Flores', neighborhood: 'Flores', status: 'published' },
+    ])
     deleteAccount.mockResolvedValue({ ok: false, error: 'Não deu.' })
     renderShell()
     goTo('#configuracoes/conta')

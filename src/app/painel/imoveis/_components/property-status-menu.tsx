@@ -10,8 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@cbrl/design'
-import { MoreHorizontal } from 'lucide-react'
-import type { Route } from 'next'
+import { ExternalLink, MoreHorizontal } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
@@ -68,11 +67,12 @@ export function PropertyStatusMenu({
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <Link href={`/painel/imoveis/${id}/editar` as Route}>Editar</Link>
+          <Link href={`/painel/imoveis/${id}/editar`}>Editar</Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href={`/imoveis/${slug}`} target="_blank" rel="noreferrer">
-            Ver anúncio ↗
+            <ExternalLink aria-hidden />
+            Ver anúncio
           </a>
         </DropdownMenuItem>
       </DropdownMenuContent>

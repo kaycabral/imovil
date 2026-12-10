@@ -2,7 +2,7 @@
 
 import { useSignOut } from '@/hooks/use-sign-out'
 import type { Features } from '@/lib/features'
-import { getNavItems } from '@/lib/painel-nav'
+import { getNavItems, NEW_PROPERTY_HREF } from '@/lib/painel-nav'
 import {
   AppShell,
   Avatar,
@@ -12,16 +12,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   initials,
+  InstallApp,
+  InstallAppMenuItem,
+  PullToRefresh,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useCommandShortcut,
   UserMenu,
   type NavSection,
   type SettingsAccount,
 } from '@cbrl/design'
 import { ChevronsUpDown, LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useTransition } from 'react'
+import { GlobalSearch } from './global-search'
 import { openSettings, settingsHash, SettingsModal } from './settings-modal'
 
 /**
@@ -42,16 +48,28 @@ export function AppSidebar({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const router = useRouter()
   const signOut = useSignOut()
+  const [searchOpen, setSearchOpen] = useCommandShortcut()
+  const refresh = useRefresh()
 
+  const navItems = getNavItems(features)
   const sections: NavSection[] = [
     {
       label: '',
-      items: getNavItems(features).map((item) => ({
+      items: navItems.map((item) => ({
         href: item.href,
         label: item.label,
         icon: item.icon,
         match: item.href === '/painel' ? 'exact' : 'prefix',
+        // Desktop: a "+" at the end of the row, as in the Claude app.
+        rowActions:
+          item.href === '/painel/imoveis'
+            ? {
+                label: 'Novo imóvel',
+                items: [{ label: 'Novo imóvel', onSelect: () => router.push(NEW_PROPERTY_HREF) }],
+              }
+            : undefined,
       })),
     },
   ]
@@ -61,6 +79,8 @@ export function AppSidebar({
       sections={sections}
       pathname={pathname}
       navLabel="Painel"
+      appName={{ label: 'Imovil', href: '/painel' }}
+      search={{ label: 'Procurar', shortcut: 'Ctrl+K', onSelect: () => setSearchOpen(true) }}
       renderNavLink={(item, { onNavigate, children: content }) => (
         <Link href={{ pathname: item.href }} onClick={onNavigate}>
           {content}
@@ -85,9 +105,38 @@ export function AppSidebar({
         },
       }}
     >
-      {children}
+      {/* Phones: pull the page down to reload it (no polling). */}
+      <PullToRefresh onRefresh={refresh}>{children}</PullToRefresh>
       <SettingsModal account={account} onSignOut={() => void signOut()} />
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} pages={navItems} />
+      <InstallApp appName="Imovil" storageKey="imovil:install-app:snoozed-until" />
     </AppShell>
+  )
+}
+
+/** Re-renders the server page; resolves once the new payload is on screen. */
+function useRefresh() {
+  const router = useRouter()
+  const [pending, startTransition] = useTransition()
+  const settle = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    if (!pending && settle.current) {
+      settle.current()
+      settle.current = null
+    }
+  }, [pending])
+  return useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        // Fallback: a refresh that never flips `pending` still ends the spinner.
+        const timeout = setTimeout(resolve, 5000)
+        settle.current = () => {
+          clearTimeout(timeout)
+          resolve()
+        }
+        startTransition(() => router.refresh())
+      }),
+    [router],
   )
 }
 
@@ -127,6 +176,7 @@ function AccountMenu({ account, wide = false }: { account: SettingsAccount; wide
           <DropdownMenuShortcut aria-hidden>Ctrl+,</DropdownMenuShortcut>
         </a>
       </DropdownMenuItem>
+      <InstallAppMenuItem />
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => void signOut()}>
         <LogOut aria-hidden />

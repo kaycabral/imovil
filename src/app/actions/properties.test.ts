@@ -14,6 +14,8 @@ const insertProperty =
 const writeProperty = vi.fn<(id: string, ownerId: string, input: PropertyWrite) => Promise<void>>()
 const writePropertyStatus =
   vi.fn<(id: string, ownerId: string, status: PropertyStatus) => Promise<void>>()
+const listProperties =
+  vi.fn<(viewerId: string | null, options?: { ownerId?: string }) => Promise<Property[]>>()
 const revalidatePath = vi.fn<(path: string) => void>()
 const geocodeAddress = vi.fn<
   (q: { street?: string; neighborhood: string; city: string; state: string }) => Promise<{
@@ -28,6 +30,8 @@ vi.mock('@/lib/auth/server', () => ({
 vi.mock('@/lib/db', () => ({
   getProfile: (id: string, viewerId: string | null) => getProfile(id, viewerId),
   getPropertyById: (id: string, viewerId: string | null) => getPropertyById(id, viewerId),
+  listProperties: (viewerId: string | null, options?: { ownerId?: string }) =>
+    listProperties(viewerId, options),
   insertProperty: (ownerId: string, slug: string, input: PropertyWrite) =>
     insertProperty(ownerId, slug, input),
   updateProperty: (id: string, ownerId: string, input: PropertyWrite) =>
@@ -425,5 +429,24 @@ describe('setPropertyStatus action', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/painel/imoveis')
     expect(revalidatePath).toHaveBeenCalledWith('/imoveis')
     expect(revalidatePath).toHaveBeenCalledWith('/imoveis/apto-x')
+  })
+})
+
+describe('loadMyProperties action', () => {
+  it('devolve lista vazia sem sessão', async () => {
+    const { loadMyProperties } = await import('./properties')
+    getServerUser.mockResolvedValue(null)
+    await expect(loadMyProperties()).resolves.toEqual([])
+    expect(listProperties).not.toHaveBeenCalled()
+  })
+
+  it('lista só os imóveis do próprio corretor, com os campos da busca', async () => {
+    const { loadMyProperties } = await import('./properties')
+    getServerUser.mockResolvedValue(sessionUser('u1'))
+    listProperties.mockResolvedValue([storedProperty({ status: 'published' })])
+    await expect(loadMyProperties()).resolves.toEqual([
+      { id: 'p1', title: 'Apartamento test', neighborhood: 'Adrianópolis', status: 'published' },
+    ])
+    expect(listProperties).toHaveBeenCalledWith('u1', { ownerId: 'u1' })
   })
 })

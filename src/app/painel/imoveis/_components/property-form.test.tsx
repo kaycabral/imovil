@@ -1,7 +1,6 @@
 import type { UpdateBrokerProfileResult } from '@/app/actions/profile'
 import type { CreatePropertyResult, UpdatePropertyResult } from '@/app/actions/properties'
 import type { PropertyCreateInput } from '@/shared'
-import type * as Design from '@cbrl/design'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,14 +26,6 @@ function parseDraft(raw: string): { values: { title: string } } {
 const routerPush = vi.fn<(href: string) => void>()
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: (href: string) => routerPush(href), refresh: vi.fn() }),
-}))
-
-// Phones get the sheet editor; the DS decides "phone" from matchMedia, so the
-// specs drive it directly.
-let mobile = false
-vi.mock('@cbrl/design', async (importOriginal) => ({
-  ...(await importOriginal<typeof Design>()),
-  useIsMobile: () => mobile,
 }))
 
 type Contact = { phone: string; creci: string }
@@ -103,6 +94,24 @@ const profileNoPhone: PropertyFormProfile = {
   creci: null,
 }
 
+type User = ReturnType<typeof userEvent.setup>
+
+/** Walks the create steps with "Continuar" until the last one (Fotos). */
+async function toLastStep(user: User) {
+  for (const step of [2, 3, 4]) {
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    await screen.findByText(`Passo ${step} de 4`)
+  }
+}
+
+/** Fills the "Anúncio" step and moves on to "Endereço". */
+async function toAddressStep(user: User) {
+  await user.type(screen.getByLabelText(/Título/), 'Apartamento teste')
+  await user.type(screen.getByLabelText('Descrição'), 'Descrição.')
+  await user.click(screen.getByRole('button', { name: 'Continuar' }))
+  await screen.findByText('Passo 2 de 4')
+}
+
 beforeEach(() => {
   window.localStorage.clear()
   sessionUserId = 'uid-1'
@@ -146,9 +155,9 @@ describe('PropertyForm — structure', () => {
   it('renderiza as sections principais sem a seção de corretor', () => {
     render(<PropertyForm profile={profileWithPhone} />)
     expect(screen.getByText('Anúncio')).toBeInTheDocument()
-    expect(screen.getByText('Localização')).toBeInTheDocument()
-    expect(screen.getByText('Valores e detalhes')).toBeInTheDocument()
-    expect(screen.getByText('Imagens')).toBeInTheDocument()
+    expect(screen.getByText('Endereço')).toBeInTheDocument()
+    expect(screen.getByText('Valores')).toBeInTheDocument()
+    expect(screen.getByText('Fotos')).toBeInTheDocument()
     expect(screen.queryByText('Corretor responsável')).not.toBeInTheDocument()
   })
 
@@ -176,6 +185,7 @@ describe('PropertyForm — CEP autofill', () => {
     const user = userEvent.setup()
     render(<PropertyForm profile={profileWithPhone} />)
 
+    await toAddressStep(user)
     await user.type(screen.getByLabelText(/CEP/), '69057070')
 
     await waitFor(() => {
@@ -205,6 +215,7 @@ describe('PropertyForm — CEP autofill', () => {
     )
 
     render(<PropertyForm profile={profileWithPhone} />)
+    await toAddressStep(user)
     await user.type(screen.getByLabelText(/CEP/), '12345678')
 
     await waitFor(() => {
@@ -303,6 +314,7 @@ describe('PropertyForm — validation gates', () => {
     render(<PropertyForm profile={profileWithPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Apartamento test'))
 
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     expect(await screen.findByText('Envie ao menos 1 imagem.')).toBeInTheDocument()
@@ -366,8 +378,8 @@ describe('PropertyForm — persistência em localStorage', () => {
     })
   })
 
-  it('limpa o rascunho via botão "Limpar rascunho" e deleta imagens do Storage', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  it('descartar ao fechar apaga o rascunho e as imagens do Storage', async () => {
+    routerPush.mockClear()
     window.localStorage.setItem(
       'property-form:draft:uid-1',
       JSON.stringify({
@@ -412,19 +424,16 @@ describe('PropertyForm — persistência em localStorage', () => {
       expect(screen.getByLabelText(/Título/)).toHaveValue('Título a limpar')
     })
 
-    await user.click(screen.getByRole('button', { name: /Limpar rascunho/i }))
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await screen.findByRole('alertdialog', { name: 'Descartar rascunho?' })
+    await user.click(screen.getByRole('button', { name: 'Descartar' }))
 
-    expect(confirmSpy).toHaveBeenCalled()
-    await waitFor(() => {
-      expect(screen.getByLabelText(/Título/)).toHaveValue('')
-    })
+    await waitFor(() => expect(routerPush).toHaveBeenCalledWith('/painel/imoveis'))
     expect(storageFrom).toHaveBeenCalledWith('property-images')
     expect(remove).toHaveBeenCalledWith(['properties/uid-1/x/a.jpg', 'properties/uid-1/x/b.jpg'])
     await waitFor(() => {
       expect(window.localStorage.getItem('property-form:draft:uid-1')).toBeNull()
     })
-
-    confirmSpy.mockRestore()
   })
 })
 
@@ -475,6 +484,7 @@ describe('PropertyForm — phone dialog', () => {
     render(<PropertyForm profile={profileNoPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Válido suficiente'))
 
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     expect(await screen.findByText(/Quase lá — precisamos do seu contato/)).toBeInTheDocument()
@@ -526,6 +536,7 @@ describe('PropertyForm — phone dialog', () => {
     render(<PropertyForm profile={profileWithPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Título ok'))
 
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     expect(screen.queryByText(/Quase lá/)).not.toBeInTheDocument()
@@ -592,6 +603,7 @@ describe('PropertyForm — submit happy path', () => {
     render(<PropertyForm profile={profileWithPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Título ok'))
 
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     await waitFor(() => expect(createProperty).toHaveBeenCalledTimes(1))
@@ -607,6 +619,7 @@ describe('PropertyForm — submit happy path', () => {
     render(<PropertyForm profile={profileWithPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Título ok'))
 
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Falha no servidor'))
@@ -662,12 +675,13 @@ describe('BrokerContactDialog — validação', () => {
 
     render(<PropertyForm profile={profileNoPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Título ok'))
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     await screen.findByText(/Quase lá/)
     await user.type(screen.getByLabelText('Celular'), '9291')
     await user.type(screen.getByLabelText('CRECI'), 'CRECI-AM 1')
-    await user.click(screen.getByRole('button', { name: /Salvar e publicar/i }))
+    await user.click(screen.getByRole('button', { name: /Salvar e continuar/i }))
 
     expect(await screen.findByText(/celular válido/i)).toBeInTheDocument()
     expect(updateBrokerProfile).not.toHaveBeenCalled()
@@ -680,12 +694,13 @@ describe('BrokerContactDialog — validação', () => {
 
     render(<PropertyForm profile={profileNoPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Título ok'))
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     await screen.findByText(/Quase lá/)
     await user.type(screen.getByLabelText('Celular'), '(92) 99999-0000')
     // CRECI em branco
-    await user.click(screen.getByRole('button', { name: /Salvar e publicar/i }))
+    await user.click(screen.getByRole('button', { name: /Salvar e continuar/i }))
 
     expect(await screen.findByText(/Informe seu CRECI/)).toBeInTheDocument()
     expect(updateBrokerProfile).not.toHaveBeenCalled()
@@ -698,12 +713,13 @@ describe('BrokerContactDialog — validação', () => {
 
     render(<PropertyForm profile={profileNoPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Título ok'))
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     await screen.findByText(/Quase lá/)
     await user.type(screen.getByLabelText('Celular'), '(92) 99999-0000')
     await user.type(screen.getByLabelText('CRECI'), 'CRECI-AM 1234')
-    await user.click(screen.getByRole('button', { name: /Salvar e publicar/i }))
+    await user.click(screen.getByRole('button', { name: /Salvar e continuar/i }))
 
     await waitFor(() =>
       expect(updateBrokerProfile).toHaveBeenCalledWith({
@@ -720,12 +736,13 @@ describe('BrokerContactDialog — validação', () => {
 
     render(<PropertyForm profile={profileNoPhone} />)
     await waitFor(() => expect(screen.getByLabelText(/Título/)).toHaveValue('Título ok'))
+    await toLastStep(user)
     await user.click(screen.getByRole('button', { name: /Salvar como rascunho/i }))
 
     await screen.findByText(/Quase lá/)
     await user.type(screen.getByLabelText('Celular'), '(92) 99999-0000')
     await user.type(screen.getByLabelText('CRECI'), 'CRECI-AM 1234')
-    await user.click(screen.getByRole('button', { name: /Salvar e publicar/i }))
+    await user.click(screen.getByRole('button', { name: /Salvar e continuar/i }))
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Informe seu CRECI.'))
     expect(createProperty).not.toHaveBeenCalled()
@@ -786,7 +803,9 @@ describe('PropertyForm — edit mode', () => {
     expect(screen.queryByRole('button', { name: /Salvar como rascunho/i })).not.toBeInTheDocument()
   })
 
-  it('não mostra o botão "Limpar rascunho" em edit', () => {
+  it('fecha direto, sem perguntar, quando nada mudou em edit', async () => {
+    const user = userEvent.setup()
+    routerPush.mockClear()
     render(
       <PropertyForm
         profile={profileWithPhone}
@@ -795,7 +814,9 @@ describe('PropertyForm — edit mode', () => {
         initial={buildInitial()}
       />,
     )
-    expect(screen.queryByRole('button', { name: /Limpar rascunho/i })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(routerPush).toHaveBeenCalledWith('/painel/imoveis')
   })
 
   it('no submit chama updateProperty(propertyId, payload) em vez de createProperty', async () => {
@@ -851,6 +872,7 @@ describe('PropertyForm — CEP lookup errors', () => {
     )
     render(<PropertyForm profile={profileWithPhone} />)
 
+    await toAddressStep(user)
     await user.type(screen.getByLabelText(/CEP/), '69057070')
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Falha na consulta do endereço.'))
@@ -1001,33 +1023,31 @@ describe('PropertyForm — image upload', () => {
 })
 
 describe('PropertyForm — phone sheet', () => {
-  // The DS RoutedEditorSheet reads the viewport itself, so set a phone width too.
+  // The DS CreateDialog reads the viewport itself, so set a phone width too.
   const desktopWidth = window.innerWidth
   beforeEach(() => {
-    mobile = true
     window.innerWidth = 390
     routerPush.mockClear()
   })
   afterEach(() => {
-    mobile = false
     window.innerWidth = desktopWidth
   })
 
-  it('mostra a barra do sheet com ✕, título, limpar e ✓ no lugar do rodapé', () => {
+  it('mostra a barra do sheet com ✕, título e → no lugar do rodapé', () => {
     render(<PropertyForm profile={profileWithPhone} />)
 
     const dialog = screen.getByRole('dialog', { name: 'Novo imóvel' })
     expect(dialog).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Salvar como rascunho' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Limpar rascunho' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Cancelar' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
   })
 
   it('✕ volta para a lista de imóveis', async () => {
     const user = userEvent.setup()
     render(<PropertyForm profile={profileWithPhone} />)
 
-    await user.click(screen.getByRole('button', { name: 'Fechar' }))
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(routerPush).toHaveBeenCalledWith('/painel/imoveis')
   })
 })

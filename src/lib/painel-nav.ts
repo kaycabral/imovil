@@ -1,6 +1,10 @@
 import type { Features } from '@/lib/features'
 import type { LucideIcon } from 'lucide-react'
 import { Building2, LayoutDashboard, Users } from 'lucide-react'
+import type { Route } from 'next'
+
+/** Opens the create dialog over "Meus imóveis". */
+export const NEW_PROPERTY_HREF: Route = '/painel/imoveis/novo'
 
 export type NavItem = {
   href: '/painel' | '/painel/imoveis' | '/painel/leads'

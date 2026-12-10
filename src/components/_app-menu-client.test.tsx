@@ -29,7 +29,7 @@ describe('AppMenuClient', () => {
 
   it('keeps the main CTA on every width', () => {
     render(<AppMenuClient features={features} />)
-    for (const link of screen.getAllByRole('link', { name: 'Criar imóvel' })) {
+    for (const link of screen.getAllByRole('link', { name: 'Novo imóvel' })) {
       expect(link).toHaveAttribute('href', '/painel/imoveis/novo')
     }
   })

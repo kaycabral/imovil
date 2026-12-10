@@ -95,7 +95,7 @@ export function usePropertyDraft({
     const draft = readDraft(uid)
     if (draft) {
       draftRestored.current = true
-      form.reset(draft.values)
+      form.reset(draft.values, { keepDefaultValues: true })
       setImages(draft.images)
       setPostalCodeInput(draft.postalCodeInput)
       setPostalCodeResult(draft.postalCodeResult)

@@ -5,6 +5,7 @@ import {
   propertyPrice,
   propertySummary,
 } from '@/app/painel/imoveis/_components/property-list'
+import { NEW_PROPERTY_HREF } from '@/lib/painel-nav'
 import type { Property } from '@/shared'
 import { List } from '@cbrl/design'
 import Link from 'next/link'
@@ -20,7 +21,7 @@ export function RecentPropertyList({ properties }: { properties: readonly Proper
       empty={{
         title: 'Nenhum imóvel ainda',
         description: 'Crie o primeiro imóvel para começar a anunciar.',
-        action: { label: 'Criar imóvel', href: '/painel/imoveis/novo' },
+        action: { label: 'Novo imóvel', href: NEW_PROPERTY_HREF },
       }}
       renderItem={(p) => ({
         leading: <PropertyCover p={p} />,
