@@ -20,7 +20,7 @@ test.describe('mobile sheet', () => {
   test('sign out from the drawer settings sheet clears session', async ({ page }) => {
     await page.goto('/painel')
     await page.getByRole('button', { name: 'Abrir menu' }).click()
-    await page.getByRole('button', { name: 'Configurações' }).click()
+    await page.getByRole('button', { name: /^Configurações/ }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Sair' }).click()
 
     await expect(page).toHaveURL(/\/imoveis(\?|$)/)

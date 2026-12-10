@@ -4,7 +4,7 @@ import { ListSkeleton, Main, PageHeaderSkeleton } from '@cbrl/design'
 export default function PropertiesListLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton titleWidth="w-36" />
+      <PageHeaderSkeleton title="Meus imóveis" action />
       <ListSkeleton rows={6} leading />
     </Main>
   )

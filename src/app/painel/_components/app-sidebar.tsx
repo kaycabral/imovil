@@ -8,6 +8,7 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
+  DrawerAccountButton,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
@@ -94,16 +95,8 @@ export function AppSidebar({
         </SidebarMenu>
       }
       account={<AccountMenu account={account} />}
-      // Phones: the round initials open the settings straight away (Claude app).
-      mobileAccount={{
-        name: account.name,
-        secondary: account.email,
-        avatarUrl: account.avatarUrl,
-        label: 'Configurações',
-        onOpen: () => {
-          openSettings('conta')
-        },
-      }}
+      // Phones: the account card at the foot of the drawer opens the settings.
+      drawerFooter={<DrawerAccount account={account} />}
     >
       {/* Phones: pull the page down to reload it (no polling). */}
       <PullToRefresh onRefresh={refresh}>{children}</PullToRefresh>
@@ -183,5 +176,24 @@ function AccountMenu({ account, wide = false }: { account: SettingsAccount; wide
         Sair
       </DropdownMenuItem>
     </UserMenu>
+  )
+}
+
+/** Phones: the account card at the foot of the drawer; it opens the settings. */
+export function DrawerAccount({ account }: { account: SettingsAccount }) {
+  const name = account.name ?? account.email ?? 'Conta'
+  return (
+    <DrawerAccountButton
+      aria-label={`Configurações — ${name}`}
+      avatar={
+        <Avatar>
+          {account.avatarUrl ? <AvatarImage src={account.avatarUrl} alt="" /> : null}
+          <AvatarFallback>{initials(account.name, account.email)}</AvatarFallback>
+        </Avatar>
+      }
+      name={name}
+      secondary={account.name ? account.email : undefined}
+      onOpen={() => openSettings('conta')}
+    />
   )
 }

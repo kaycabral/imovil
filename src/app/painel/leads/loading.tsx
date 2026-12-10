@@ -4,7 +4,7 @@ import { ListSkeleton, Main, PageHeaderSkeleton } from '@cbrl/design'
 export default function LeadsLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton titleWidth="w-24" />
+      <PageHeaderSkeleton title="Leads" />
       <ListSkeleton rows={5} leading />
     </Main>
   )

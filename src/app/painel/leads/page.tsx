@@ -61,8 +61,6 @@ export default async function LeadsListPage({ searchParams }: { searchParams: Se
         filteredEmpty={{
           title: 'Nenhum lead corresponde a esses filtros.',
           action: { label: 'Limpar filtros', href: '/painel/leads' },
-          // Phones float the create action; clearing stays in place.
-          actionPlacement: 'inline',
         }}
       />
     </Main>
