@@ -1,7 +1,9 @@
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug, listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
-import { Button, Main, PageHeader, StatCard } from '@cbrl/design'
+import { NEW_PROPERTY_HREF } from '@/lib/painel-nav'
+import { Button, Main, PageHeader, StatCard, Typography } from '@cbrl/design'
+import { Plus } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { connection } from 'next/server'
@@ -23,7 +25,14 @@ export default async function DashboardOverviewPage() {
 
   return (
     <Main>
-      <PageHeader title="Painel" />
+      <PageHeader
+        title="Painel"
+        primaryAction={{
+          label: 'Novo imóvel',
+          icon: Plus,
+          render: (content) => <Link href={NEW_PROPERTY_HREF}>{content}</Link>,
+        }}
+      />
       {features.leads ? (
         <LeadsAwareDashboard
           viewerId={user?.id ?? null}
@@ -42,7 +51,7 @@ type Property = Awaited<ReturnType<typeof listProperties>>[number]
 function SectionHeader({ title, href }: { title: string; href: Route }) {
   return (
     <div className="mb-2 flex items-center justify-between">
-      <h2 className="text-title font-semibold tracking-tight">{title}</h2>
+      <Typography variant="title">{title}</Typography>
       <Button asChild variant="link" size="sm">
         <Link href={href}>Ver todos</Link>
       </Button>

@@ -5,6 +5,7 @@ import {
   getProfile,
   getPropertyById,
   insertProperty,
+  listProperties,
   updateProperty as writeProperty,
   setPropertyStatus as writePropertyStatus,
 } from '@/lib/db'
@@ -163,4 +164,25 @@ export async function setPropertyStatus(
   revalidatePath('/imoveis')
   revalidatePath(`/imoveis/${current.slug}`)
   return { ok: true }
+}
+
+/** A property of the signed-in broker, as the ⌘K search lists it. */
+export type MyPropertySummary = {
+  id: string
+  title: string
+  neighborhood: string
+  status: PropertyStatus
+}
+
+/** The signed-in broker's properties for the ⌘K search (empty when signed out). */
+export async function loadMyProperties(): Promise<MyPropertySummary[]> {
+  const user = await getServerUser()
+  if (!user) return []
+  const properties = await listProperties(user.id, { ownerId: user.id })
+  return properties.map(({ id, title, neighborhood, status }) => ({
+    id,
+    title,
+    neighborhood,
+    status,
+  }))
 }

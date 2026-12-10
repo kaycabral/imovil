@@ -1,3 +1,4 @@
+import { PropertiesScreen } from '@/app/painel/imoveis/_components/properties-screen'
 import {
   PropertyForm,
   type PropertyFormInitial,
@@ -6,9 +7,9 @@ import {
 import { getServerUser } from '@/lib/auth/server'
 import { getProfile, getPropertyById } from '@/lib/db'
 import { maskPostalCode } from '@cbrl/br/postal-code'
-import { Main, PageHeader } from '@cbrl/design'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 
 export const metadata: Metadata = {
   title: 'Editar imóvel — Imovil',
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
 type PageProps = { params: Promise<{ id: string }> }
 
 export default async function EditPropertyPage({ params }: PageProps) {
+  // Per-request page (session read looks at the clock), like the list behind it.
+  await connection()
   const { id } = await params
   const user = await getServerUser()
   if (!user) notFound()
@@ -72,9 +75,8 @@ export default async function EditPropertyPage({ params }: PageProps) {
   }
 
   return (
-    <Main>
-      <PageHeader title="Editar imóvel" />
+    <PropertiesScreen>
       <PropertyForm profile={profile} mode="edit" propertyId={property.id} initial={initial} />
-    </Main>
+    </PropertiesScreen>
   )
 }

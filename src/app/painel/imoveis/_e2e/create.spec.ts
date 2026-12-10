@@ -17,7 +17,9 @@ test('broker creates a new property as draft via the form', async ({ page, broke
   })
 
   await page.goto('/painel/imoveis/novo')
-  await expect(page.getByRole('heading', { name: 'Novo imóvel' })).toBeVisible()
+  const dialog = page.getByRole('dialog', { name: 'Novo imóvel' })
+  await expect(dialog).toBeVisible()
+  const next = () => dialog.getByRole('button', { name: 'Continuar' }).click()
 
   const title = `Apto E2E ${Date.now()}`
 
@@ -29,22 +31,25 @@ test('broker creates a new property as draft via the form', async ({ page, broke
 
   await page.getByLabel('Título', { exact: true }).fill(title)
   await page.getByLabel('Descrição').fill('Descrição de teste gerada pelo spec E2E de criação.')
+  await next()
 
   // BrasilAPI é mockada; ao digitar o CEP o form autofilla street/city/state/neighborhood.
   await page.getByLabel('CEP').fill('69057070')
   await expect(page.getByText('Adrianópolis · Manaus — AM')).toBeVisible()
+  await next()
 
   // MoneyField é "cents-first": dígito digitado = centavo. "200000" → R$ 2.000,00 (200000 cents).
   await page.getByLabel('Valor do aluguel').fill('200000')
   await page.getByLabel('Área (m²)').fill('60')
   await page.getByLabel('Quartos').fill('2')
   await page.getByLabel('Ano de construção').fill('2020')
+  await next()
 
   await page.getByLabel('Fotos do imóvel').setInputFiles(TEST_IMAGE)
   // Upload rolou quando o botão de remover a imagem aparecer.
   await expect(page.getByRole('button', { name: 'Remover imagem' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Salvar como rascunho' }).click()
+  await dialog.getByRole('button', { name: 'Salvar como rascunho' }).click()
 
   await expect(page).toHaveURL(/\/painel\/imoveis$/)
   await expect(page.getByText(title)).toBeVisible()

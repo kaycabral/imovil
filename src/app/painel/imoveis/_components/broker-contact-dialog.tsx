@@ -18,7 +18,6 @@ export function BrokerContactDialog({
   const [phoneValue, setPhoneValue] = useState('')
   const [creciValue, setCreciValue] = useState(initialCreci)
   const [error, setError] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (open) {
@@ -39,13 +38,10 @@ export function BrokerContactDialog({
       return
     }
     setError(null)
-    setSaving(true)
     try {
       await onSubmit(phoneValue.trim(), creci)
     } catch {
       setError('Não foi possível salvar. Tente novamente.')
-    } finally {
-      setSaving(false)
     }
   }
 
@@ -55,9 +51,9 @@ export function BrokerContactDialog({
       onOpenChange={onOpenChange}
       title="Quase lá — precisamos do seu contato"
       description="Esse é o número que os clientes interessados vão usar pra falar com você pelo WhatsApp. Pedimos uma vez só — nos próximos imóveis, já fica salvo."
-      submitLabel="Salvar e publicar"
-      pending={saving}
-      onSubmit={() => void handleConfirm()}
+      submitLabel="Salvar e continuar"
+      pendingLabel="Salvando…"
+      onSubmit={handleConfirm}
     >
       <Field>
         <FieldLabel htmlFor="broker-phone">Celular</FieldLabel>
@@ -67,7 +63,7 @@ export function BrokerContactDialog({
           placeholder="(92) 99000-0000"
           value={phoneValue}
           onChange={(e) => setPhoneValue(maskBrazilPhone(e.target.value))}
-          autoFocus
+          autoComplete="tel-national"
         />
       </Field>
       <Field>

@@ -1,20 +1,17 @@
 'use client'
 
 import { formatAmountFromCents, maskBRLInput, parseBRLInput } from '@cbrl/br/money'
-import { Card, CardContent, Input, Switch } from '@cbrl/design'
+import {
+  Field,
+  FieldLabel,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Switch,
+} from '@cbrl/design'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@cbrl/design/form'
 import { type FieldPath, type FieldValues, type UseFormReturn } from 'react-hook-form'
-
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <Card className="p-0">
-      <CardContent className="flex flex-col gap-4 p-5 md:p-6">
-        <h2 className="text-body font-semibold tracking-tight">{title}</h2>
-        {children}
-      </CardContent>
-    </Card>
-  )
-}
 
 /**
  * Entrada monetária "cents-first": cada dígito digitado conta como centavo,
@@ -39,12 +36,14 @@ export function MoneyField<T extends FieldValues>({
         return (
           <FormItem>
             <FormLabel>{label}</FormLabel>
-            <div className="relative">
+            <InputGroup>
+              <InputGroupAddon align="inline-start" aria-hidden>
+                R$
+              </InputGroupAddon>
               <FormControl>
-                <Input
+                <InputGroupInput
                   inputMode="numeric"
                   placeholder="0,00"
-                  className="pl-9"
                   value={display}
                   onKeyDown={(e) => {
                     const allowed = [
@@ -75,13 +74,7 @@ export function MoneyField<T extends FieldValues>({
                   ref={field.ref}
                 />
               </FormControl>
-              <span
-                aria-hidden
-                className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm"
-              >
-                R$
-              </span>
-            </div>
+            </InputGroup>
             <FormMessage />
           </FormItem>
         )
@@ -132,6 +125,7 @@ export function NumberField<T extends FieldValues>({
   )
 }
 
+/** A yes/no trait: the DS horizontal `Field`, label left and switch right. */
 export function SwitchField<T extends FieldValues>({
   form,
   name,
@@ -141,17 +135,16 @@ export function SwitchField<T extends FieldValues>({
   name: FieldPath<T>
   label: string
 }) {
+  const id = `property-${name}`
   return (
     <FormField
       control={form.control}
       name={name}
       render={({ field }) => (
-        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
-          <FormLabel className="m-0">{label}</FormLabel>
-          <FormControl>
-            <Switch checked={Boolean(field.value)} onCheckedChange={field.onChange} />
-          </FormControl>
-        </FormItem>
+        <Field orientation="horizontal">
+          <FieldLabel htmlFor={id}>{label}</FieldLabel>
+          <Switch id={id} checked={Boolean(field.value)} onCheckedChange={field.onChange} />
+        </Field>
       )}
     />
   )

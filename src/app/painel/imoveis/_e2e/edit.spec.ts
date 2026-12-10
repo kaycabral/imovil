@@ -18,12 +18,13 @@ test('broker edits a property title from the list menu', async ({ page, seedProp
   await page.getByRole('menuitem', { name: 'Editar' }).click()
 
   await expect(page).toHaveURL(new RegExp(`/painel/imoveis/${id}/editar$`))
-  await expect(page.getByRole('heading', { name: 'Editar imóvel' })).toBeVisible()
+  const dialog = page.getByRole('dialog', { name: 'Editar imóvel' })
+  await expect(dialog).toBeVisible()
 
-  const titleInput = page.getByLabel('Título', { exact: true })
+  const titleInput = dialog.getByLabel('Título', { exact: true })
   await titleInput.fill(updatedTitle)
 
-  await page.getByRole('button', { name: 'Salvar alterações' }).click()
+  await dialog.getByRole('button', { name: 'Salvar alterações' }).click()
 
   await expect(page.getByText('Alterações salvas.')).toBeVisible()
   await expect(page).toHaveURL(/\/painel\/imoveis$/)

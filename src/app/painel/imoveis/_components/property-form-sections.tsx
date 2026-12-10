@@ -4,6 +4,7 @@ import { propertyKindLabels, type PropertyImage } from '@/shared'
 import {
   Button,
   Dropzone,
+  FieldError,
   Input,
   Select,
   SelectContent,
@@ -17,14 +18,13 @@ import { Trash2 } from 'lucide-react'
 import Image from 'next/image'
 import { type UseFormReturn } from 'react-hook-form'
 import { type PropertyFormValues } from '../_data/property-form-schema'
-import { Section } from './property-form-fields'
 
-// "Anúncio" section — modalidade/tipo selects + title/subtitle/description text
+// "Anúncio" fields — modalidade/tipo selects + title/subtitle/description text
 // fields, all bound to the shared react-hook-form control.
-export function PropertyAdSection({ form }: { form: UseFormReturn<PropertyFormValues> }) {
+export function PropertyAdFields({ form }: { form: UseFormReturn<PropertyFormValues> }) {
   return (
-    <Section title="Anúncio">
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-[minmax(0,220px)_minmax(0,220px)]">
+    <>
+      <div className="grid grid-cols-2 gap-4">
         <FormField
           control={form.control}
           name="deal"
@@ -115,13 +115,13 @@ export function PropertyAdSection({ form }: { form: UseFormReturn<PropertyFormVa
           </FormItem>
         )}
       />
-    </Section>
+    </>
   )
 }
 
-// "Imagens" section — dropzone empty-state + uploaded grid with per-image
+// "Fotos" field — dropzone empty-state + uploaded grid with per-image
 // remove. All image state is owned by the parent (usePropertyImages).
-export function PropertyImagesSection({
+export function PropertyImagesField({
   images,
   uploading,
   imageError,
@@ -135,45 +135,43 @@ export function PropertyImagesSection({
   removeImage: (image: PropertyImage) => void | Promise<void>
 }) {
   return (
-    <Section title="Imagens">
-      <div className="flex flex-col gap-3">
-        {images.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
-            {images.map((img) => (
-              <div
-                key={img.path}
-                className="bg-muted relative aspect-square overflow-hidden rounded-lg"
-              >
-                <Image src={img.src} alt={img.alt} fill sizes="150px" className="object-cover" />
-                <div className="absolute top-1.5 right-1.5">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="icon-xs"
-                    onClick={() => void removeImage(img)}
-                    aria-label="Remover imagem"
-                  >
-                    <Trash2 aria-hidden />
-                  </Button>
-                </div>
+    <div className="flex flex-col gap-3">
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
+          {images.map((img) => (
+            <div
+              key={img.path}
+              className="bg-muted relative aspect-square overflow-hidden rounded-lg"
+            >
+              <Image src={img.src} alt={img.alt} fill sizes="150px" className="object-cover" />
+              <div className="absolute top-1.5 right-1.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon-xs"
+                  onClick={() => void removeImage(img)}
+                  aria-label="Remover imagem"
+                >
+                  <Trash2 aria-hidden />
+                </Button>
               </div>
-            ))}
-          </div>
-        )}
-        {/* No `accept`/`maxSize` filter here: the hook validates each file and
+            </div>
+          ))}
+        </div>
+      )}
+      {/* No `accept`/`maxSize` filter here: the hook validates each file and
             toasts the reason, so rejected files still get feedback. */}
-        <Dropzone
-          multiple
-          disabled={uploading}
-          aria-label="Adicionar imagens"
-          inputLabel="Fotos do imóvel"
-          hint="Imagens de até 5 MB cada"
-          onFiles={(files) => void handleFiles(files)}
-        >
-          {uploading ? 'Enviando…' : 'Arraste imagens aqui ou clique para selecionar'}
-        </Dropzone>
-        {imageError && <p className="text-destructive text-sm">{imageError}</p>}
-      </div>
-    </Section>
+      <Dropzone
+        multiple
+        disabled={uploading}
+        aria-label="Adicionar imagens"
+        inputLabel="Fotos do imóvel"
+        hint="Imagens de até 5 MB cada"
+        onFiles={(files) => void handleFiles(files)}
+      >
+        {uploading ? 'Enviando…' : 'Arraste imagens aqui ou clique para selecionar'}
+      </Dropzone>
+      {imageError && <FieldError>{imageError}</FieldError>}
+    </div>
   )
 }

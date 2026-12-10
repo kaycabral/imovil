@@ -33,10 +33,10 @@ export default defineConfig({
       // pgTAP suite), not by this one: counting it here would dilute the ratchet.
       exclude: [...coverageBase().exclude, 'src/db/**'],
       thresholds: {
-        statements: 78.78,
-        branches: 72.58,
-        functions: 74.71,
-        lines: 80.44,
+        statements: 80.03,
+        branches: 75.37,
+        functions: 75.79,
+        lines: 81.27,
         autoUpdate: true,
       },
     },
