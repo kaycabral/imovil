@@ -1,8 +1,9 @@
 import type { LoadBrokerContactResult } from '@/app/actions/profile'
+import { SidebarProvider } from '@cbrl/design'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AppSidebar } from './app-sidebar'
+import { AppSidebar, DrawerAccount } from './app-sidebar'
 
 const signOut = vi.fn<() => Promise<void>>()
 vi.mock('@/hooks/use-sign-out', () => ({ useSignOut: () => signOut }))
@@ -143,5 +144,35 @@ describe('AppSidebar', () => {
     expect(deleteAccount).toHaveBeenCalledTimes(1)
     expect(await screen.findByText('Não deu.')).toBeInTheDocument()
     expect(clearAllDrafts).not.toHaveBeenCalled()
+  })
+})
+
+describe('DrawerAccount', () => {
+  it('mostra nome e e-mail e abre Configurações › Conta', async () => {
+    render(
+      <SidebarProvider>
+        <DrawerAccount account={{ ...account, avatarUrl: 'https://example.com/a.png' }} />
+      </SidebarProvider>,
+    )
+    const card = screen.getByRole('button', { name: 'Configurações — Juliana Prado' })
+    expect(card).toHaveTextContent('juliana@example.com')
+    await userEvent.click(card)
+    expect(window.location.hash).toBe('#configuracoes/conta')
+  })
+
+  it('cai no e-mail, ou em "Conta", sem nome', () => {
+    const { unmount } = render(
+      <SidebarProvider>
+        <DrawerAccount account={{ name: null, email: 'ana@example.com', avatarUrl: null }} />
+      </SidebarProvider>,
+    )
+    expect(screen.getByRole('button', { name: 'Configurações — ana@example.com' })).toBeVisible()
+    unmount()
+    render(
+      <SidebarProvider>
+        <DrawerAccount account={{ name: null, email: null, avatarUrl: null }} />
+      </SidebarProvider>,
+    )
+    expect(screen.getByRole('button', { name: 'Configurações — Conta' })).toBeVisible()
   })
 })

@@ -27,8 +27,12 @@ test('Perfil on desktop (1280px): contact rows, delete row, save on blur', async
 test('Perfil on phone (390px): the ✓ saves, lit only when dirty', async ({ page, broker }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/painel#configuracoes/conta')
-  // Phones open on the section list, as in the Claude app.
-  await page.getByRole('button', { name: 'Perfil' }).click()
+  // Phones open on the section list, as in the Claude app; the account card
+  // on top (with its chevron) opens the profile.
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Broker E2E/ })
+    .click()
   await expect(page.getByRole('button', { name: 'Excluir conta' })).toBeVisible()
   const save = page.getByRole('button', { name: 'Salvar' })
   await expect(save).toBeDisabled()
