@@ -225,6 +225,15 @@ describe('PropertyForm — CEP autofill', () => {
 })
 
 describe('PropertyForm — MoneyField', () => {
+  it('bloqueia teclas não numéricas e deixa passar dígitos, navegação e atalhos', () => {
+    render(<PropertyForm profile={profileWithPhone} />)
+    const valueInput = screen.getByLabelText('Valor do aluguel')
+    expect(fireEvent.keyDown(valueInput, { key: 'a' })).toBe(false)
+    expect(fireEvent.keyDown(valueInput, { key: '5' })).toBe(true)
+    expect(fireEvent.keyDown(valueInput, { key: 'Backspace' })).toBe(true)
+    expect(fireEvent.keyDown(valueInput, { key: 'v', ctrlKey: true })).toBe(true)
+  })
+
   it('formata input como "R$ X.XXX,XX" (cents-first)', () => {
     render(<PropertyForm profile={profileWithPhone} />)
 
