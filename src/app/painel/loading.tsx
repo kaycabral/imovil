@@ -4,7 +4,7 @@ import { Card, CardContent, ListSkeleton, Main, PageHeaderSkeleton, Skeleton } f
 export default function DashboardOverviewLoading() {
   return (
     <Main>
-      <PageHeaderSkeleton titleWidth="w-48" />
+      <PageHeaderSkeleton title="Painel" action />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (

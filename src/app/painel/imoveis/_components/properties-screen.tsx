@@ -75,8 +75,6 @@ export async function PropertiesScreen({
         filteredEmpty={{
           title: 'Nenhum imóvel corresponde a esses filtros.',
           action: { label: 'Limpar filtros', href: '/painel/imoveis' },
-          // Phones float the create action; clearing stays in place.
-          actionPlacement: 'inline',
         }}
         empty={{
           title: 'Nenhum imóvel ainda',

@@ -20,7 +20,7 @@ import {
   SiteHeader,
 } from '@cbrl/design'
 import { readBackend } from '@cbrl/next/server'
-import { Bus, Car, MapPin, Package, PawPrint } from 'lucide-react'
+import { Bus, Car, EyeOff, MapPin, Package, PawPrint } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cache, Suspense } from 'react'
@@ -153,7 +153,7 @@ function OwnerStatusBanner({ status }: { status: Property['status'] }) {
   return (
     <div className="bg-background sticky top-0 z-40">
       <Container gutter="md" className="py-2.5">
-        <Banner tone="warning">
+        <Banner tone="warning" icon={<EyeOff />}>
           <BannerTitle>{copy.title}</BannerTitle>
           <BannerDescription>{copy.body}</BannerDescription>
         </Banner>

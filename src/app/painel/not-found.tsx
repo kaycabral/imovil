@@ -10,7 +10,6 @@ export default function PainelNotFound() {
         title="Página não encontrada"
         description="O imóvel ou a página pode ter sido removido, ou não pertence à sua conta."
         action={{ label: 'Ver meus imóveis', href: '/painel/imoveis' }}
-        actionPlacement="inline"
       />
     </Main>
   )

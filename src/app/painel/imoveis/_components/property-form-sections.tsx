@@ -2,8 +2,9 @@
 
 import { propertyKindLabels, type PropertyImage } from '@/shared'
 import {
-  Button,
   Dropzone,
+  DropzonePreview,
+  DropzonePreviews,
   FieldError,
   Input,
   Select,
@@ -14,7 +15,6 @@ import {
   Textarea,
 } from '@cbrl/design'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@cbrl/design/form'
-import { Trash2 } from 'lucide-react'
 import Image from 'next/image'
 import { type UseFormReturn } from 'react-hook-form'
 import { type PropertyFormValues } from '../_data/property-form-schema'
@@ -137,27 +137,17 @@ export function PropertyImagesField({
   return (
     <div className="flex flex-col gap-3">
       {images.length > 0 && (
-        <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
+        <DropzonePreviews aria-label="Fotos enviadas">
           {images.map((img) => (
-            <div
+            <DropzonePreview
               key={img.path}
-              className="bg-muted relative aspect-square overflow-hidden rounded-lg"
+              onRemove={() => void removeImage(img)}
+              removeLabel="Remover imagem"
             >
-              <Image src={img.src} alt={img.alt} fill sizes="150px" className="object-cover" />
-              <div className="absolute top-1.5 right-1.5">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="icon-xs"
-                  onClick={() => void removeImage(img)}
-                  aria-label="Remover imagem"
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </div>
-            </div>
+              <Image src={img.src} alt={img.alt} fill sizes="150px" />
+            </DropzonePreview>
           ))}
-        </div>
+        </DropzonePreviews>
       )}
       {/* No `accept`/`maxSize` filter here: the hook validates each file and
             toasts the reason, so rejected files still get feedback. */}
