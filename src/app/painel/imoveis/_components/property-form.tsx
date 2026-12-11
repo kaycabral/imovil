@@ -82,7 +82,8 @@ const PHOTOS_PART = PARTS.length - 1
 /**
  * Creating and editing a property, in the DS `CreateDialog` over "Meus
  * imóveis" (the routes `/painel/imoveis/novo` and `/painel/imoveis/[id]/editar`
- * render the list behind it). Closing goes back to the list; closing with
+ * render the list behind it). Closing goes back to the list — or, opened over
+ * the current page by a shortcut (`onClose`), stays there; closing with
  * something typed asks first, and discarding a new property drops its local
  * draft and its uploaded photos.
  */
@@ -91,11 +92,14 @@ export function PropertyForm({
   mode = 'create',
   propertyId,
   initial,
+  onClose,
 }: {
   profile: PropertyFormProfile
   mode?: PropertyFormMode
   propertyId?: string
   initial?: PropertyFormInitial
+  /** Opened over the current page: called on close instead of going to the list. */
+  onClose?: () => void
 }) {
   const router = useRouter()
   const isEdit = mode === 'edit'
@@ -156,7 +160,8 @@ export function PropertyForm({
 
   function close() {
     setOpen(false)
-    router.push(LIST_HREF)
+    if (onClose) onClose()
+    else router.push(LIST_HREF)
   }
 
   function discard() {
@@ -200,7 +205,8 @@ export function PropertyForm({
     if (!isEdit) clearDraft()
     toast.success(isEdit ? 'Alterações salvas.' : 'Imóvel criado como rascunho.')
     setOpen(false)
-    router.push(LIST_HREF)
+    if (onClose) onClose()
+    else router.push(LIST_HREF)
     router.refresh()
   }
 

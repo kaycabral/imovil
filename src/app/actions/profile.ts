@@ -57,3 +57,18 @@ export async function loadBrokerContact(): Promise<LoadBrokerContactResult> {
   const profile = await getProfile(user.id, user.id)
   return { ok: true, data: { phone: profile?.phone ?? '', creci: profile?.creci ?? '' } }
 }
+
+export type PropertyFormProfileResult =
+  | { ok: true; data: { id: string; phone: string | null; creci: string | null } }
+  | { ok: false; error: string }
+
+/** The profile the new-property dialog needs, for opening it over any page. */
+export async function loadPropertyFormProfile(): Promise<PropertyFormProfileResult> {
+  const user = await getServerUser()
+  if (!user) return { ok: false, error: 'Sessão expirada — entre novamente.' }
+  const profile = await getProfile(user.id, user.id)
+  return {
+    ok: true,
+    data: { id: user.id, phone: profile?.phone ?? null, creci: profile?.creci ?? null },
+  }
+}

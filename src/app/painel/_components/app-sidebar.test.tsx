@@ -18,8 +18,10 @@ const loadMyProperties =
 vi.mock('@/app/actions/properties', () => ({ loadMyProperties: () => loadMyProperties() }))
 
 const loadBrokerContact = vi.fn<() => Promise<LoadBrokerContactResult>>()
+const loadPropertyFormProfile = vi.fn<() => Promise<{ ok: false; error: string }>>()
 vi.mock('@/app/actions/profile', () => ({
   loadBrokerContact: () => loadBrokerContact(),
+  loadPropertyFormProfile: () => loadPropertyFormProfile(),
   updateBrokerProfile: () => Promise.resolve({ ok: true }),
 }))
 
@@ -58,10 +60,12 @@ beforeEach(() => {
 afterEach(() => vi.resetAllMocks())
 
 describe('AppSidebar', () => {
-  it('mostra o nome do app e o "+" de Novo imóvel na linha de Meus imóveis', async () => {
+  it('o "+" de Novo imóvel abre o dialog na página atual, sem navegar', async () => {
+    loadPropertyFormProfile.mockResolvedValue({ ok: false, error: 'Sessão expirada.' })
     renderShell()
     await userEvent.click(screen.getByRole('button', { name: 'Novo imóvel' }))
-    expect(routerPush).toHaveBeenCalledWith('/painel/imoveis/novo')
+    expect(loadPropertyFormProfile).toHaveBeenCalledOnce()
+    expect(routerPush).not.toHaveBeenCalled()
   })
 
   it('Ctrl+K abre a busca com os imóveis do corretor; escolher um abre o editor', async () => {

@@ -12,6 +12,8 @@ vi.mock('next/navigation', () => ({
 const loadMyProperties = vi.fn<() => Promise<MyPropertySummary[]>>()
 vi.mock('@/app/actions/properties', () => ({ loadMyProperties: () => loadMyProperties() }))
 const openSettings = vi.fn<(section: string) => void>()
+const openNewProperty = vi.fn<() => void>()
+vi.mock('./new-property-host', () => ({ useOpenNewProperty: () => openNewProperty }))
 vi.mock('./settings-modal', () => ({ openSettings: (s: string) => openSettings(s) }))
 
 const pages = [
@@ -41,7 +43,8 @@ describe('GlobalSearch', () => {
   it('"Novo imóvel" abre o dialog de criação e fecha a busca', async () => {
     renderSearch()
     await userEvent.click(await screen.findByRole('option', { name: /Novo imóvel/ }))
-    expect(routerPush).toHaveBeenCalledWith('/painel/imoveis/novo')
+    expect(openNewProperty).toHaveBeenCalledOnce()
+    expect(routerPush).not.toHaveBeenCalled()
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 

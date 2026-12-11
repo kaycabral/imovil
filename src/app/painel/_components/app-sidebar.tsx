@@ -2,7 +2,7 @@
 
 import { useSignOut } from '@/hooks/use-sign-out'
 import type { Features } from '@/lib/features'
-import { getNavItems, NEW_PROPERTY_HREF } from '@/lib/painel-nav'
+import { getNavItems } from '@/lib/painel-nav'
 import {
   AppShell,
   Avatar,
@@ -24,11 +24,12 @@ import {
   type NavSection,
   type SettingsAccount,
 } from '@cbrl/design'
-import { ChevronsUpDown, LogOut, Settings } from 'lucide-react'
+import { LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useTransition } from 'react'
 import { GlobalSearch } from './global-search'
+import { NewPropertyHost, useOpenNewProperty } from './new-property-host'
 import { openSettings, settingsHash, SettingsModal } from './settings-modal'
 
 /**
@@ -39,7 +40,19 @@ import { openSettings, settingsHash, SettingsModal } from './settings-modal'
  * the sidebar (and as an avatar in the header on mobile) with "Configurações"
  * (Ctrl/⌘+,) and "Sair". Settings open in a modal routed by the URL fragment.
  */
-export function AppSidebar({
+export function AppSidebar(props: {
+  features: Features
+  account: SettingsAccount
+  children: React.ReactNode
+}) {
+  return (
+    <NewPropertyHost>
+      <PainelShell {...props} />
+    </NewPropertyHost>
+  )
+}
+
+function PainelShell({
   features,
   account,
   children,
@@ -49,10 +62,10 @@ export function AppSidebar({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const router = useRouter()
   const signOut = useSignOut()
   const [searchOpen, setSearchOpen] = useCommandShortcut()
   const refresh = useRefresh()
+  const openNewProperty = useOpenNewProperty()
 
   const navItems = getNavItems(features)
   const sections: NavSection[] = [
@@ -68,7 +81,7 @@ export function AppSidebar({
           item.href === '/painel/imoveis'
             ? {
                 label: 'Novo imóvel',
-                items: [{ label: 'Novo imóvel', onSelect: () => router.push(NEW_PROPERTY_HREF) }],
+                items: [{ label: 'Novo imóvel', onSelect: openNewProperty }],
               }
             : undefined,
       })),
@@ -157,7 +170,6 @@ function AccountMenu({ account, wide = false }: { account: SettingsAccount; wide
                 <span className="text-muted-foreground truncate text-xs">{account.email}</span>
               ) : null}
             </span>
-            <ChevronsUpDown aria-hidden className="ml-auto size-4" />
           </SidebarMenuButton>
         ) : undefined
       }
