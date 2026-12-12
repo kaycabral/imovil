@@ -7,7 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       'Aluguel de imóveis com tudo o que importa no topo: preço total, bairro, distância e pet.',
     id: '/imoveis',
-    start_url: '/imoveis',
+    // Installed app opens the painel (login first when signed out); the id stays
+    // so existing installs keep working.
+    start_url: '/start?source=pwa',
     scope: '/',
     display: 'standalone',
     background_color: '#ffffff',
