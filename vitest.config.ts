@@ -27,16 +27,17 @@ export default defineConfig({
     // gravado pelo primeiro run com --coverage; piso anti-regressão depois.
     // Rebaixado uma vez ao adotar os pacotes @cbrl/*: o código bem testado que
     // saiu do app (auth, BR utils, safeNext, readBackend) leva os testes junto pro toolkit.
+    // De novo ao tirar o menu da conta do portal público (100% coberto) do app.
     coverage: {
       ...coverageBase(),
       // `src/db` is proven against the local stack (`vitest.db.config.ts` and the
       // pgTAP suite), not by this one: counting it here would dilute the ratchet.
       exclude: [...coverageBase().exclude, 'src/db/**'],
       thresholds: {
-        statements: 80.22,
-        branches: 75.59,
-        functions: 76.39,
-        lines: 81.4,
+        statements: 80.2,
+        branches: 75.71,
+        functions: 76.31,
+        lines: 81.61,
         autoUpdate: true,
       },
     },

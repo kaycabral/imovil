@@ -5,14 +5,15 @@ import {
   propertyPrice,
   propertySummary,
 } from '@/app/painel/imoveis/_components/property-list'
-import { NEW_PROPERTY_HREF } from '@/lib/painel-nav'
 import type { Property } from '@/shared'
 import { List } from '@cbrl/design'
 import Link from 'next/link'
+import { useOpenNewProperty } from './new-property-host'
 import { PropertyStatusBadge } from './status-badges'
 
 /** Dashboard: the latest properties as DS list rows, each opening its public page. */
 export function RecentPropertyList({ properties }: { properties: readonly Property[] }) {
+  const openNewProperty = useOpenNewProperty()
   return (
     <List<Property>
       items={properties}
@@ -21,7 +22,7 @@ export function RecentPropertyList({ properties }: { properties: readonly Proper
       empty={{
         title: 'Nenhum imóvel ainda',
         description: 'Crie o primeiro imóvel para começar a anunciar.',
-        action: { label: 'Novo imóvel', href: NEW_PROPERTY_HREF },
+        action: { label: 'Novo imóvel', onClick: openNewProperty },
       }}
       renderItem={(p) => ({
         leading: <PropertyCover p={p} />,

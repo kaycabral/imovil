@@ -1,6 +1,6 @@
 import type { SessionUser } from '@cbrl/supabase'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadBrokerContact, updateBrokerProfile } from './profile'
+import { loadBrokerContact, loadPropertyFormProfile, updateBrokerProfile } from './profile'
 
 const getServerUser = vi.fn<() => Promise<SessionUser | null>>()
 const updateProfileContact =
@@ -123,5 +123,43 @@ describe('loadBrokerContact action', () => {
 
     getProfile.mockResolvedValueOnce(null)
     expect(await loadBrokerContact()).toEqual({ ok: true, data: { phone: '', creci: '' } })
+  })
+})
+
+describe('loadPropertyFormProfile action', () => {
+  it('refuses without a session', async () => {
+    getServerUser.mockResolvedValue(null)
+    expect(await loadPropertyFormProfile()).toEqual({
+      ok: false,
+      error: 'Sessão expirada — entre novamente.',
+    })
+  })
+
+  it('returns the id and the stored contact, null when missing', async () => {
+    getServerUser.mockResolvedValue(user)
+    getProfile.mockResolvedValue({ phone: '92999990000' })
+    expect(await loadPropertyFormProfile()).toEqual({
+      ok: true,
+      data: { id: 'u1', phone: '92999990000', creci: null },
+    })
+  })
+})
+
+describe('loadPropertyFormProfile action', () => {
+  it('returns the user id with phone and CRECI', async () => {
+    getServerUser.mockResolvedValue(user)
+    getProfile.mockResolvedValue({ phone: '92999990000' })
+    expect(await loadPropertyFormProfile()).toEqual({
+      ok: true,
+      data: { id: 'u1', phone: '92999990000', creci: null },
+    })
+  })
+
+  it('fails without a session', async () => {
+    getServerUser.mockResolvedValue(null)
+    expect(await loadPropertyFormProfile()).toEqual({
+      ok: false,
+      error: 'Sessão expirada — entre novamente.',
+    })
   })
 })

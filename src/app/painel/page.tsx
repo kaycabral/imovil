@@ -1,12 +1,12 @@
 import { getServerUser } from '@/lib/auth/server'
 import { getPropertyBySlug, listProperties } from '@/lib/db'
 import { getFeatures } from '@/lib/features'
-import { NEW_PROPERTY_HREF } from '@/lib/painel-nav'
 import { Button, Main, PageHeader, StatCard, Typography } from '@cbrl/design'
 import { Plus } from 'lucide-react'
 import type { Route } from 'next'
 import Link from 'next/link'
 import { connection } from 'next/server'
+import { NewPropertyLink } from './_components/new-property-host'
 import { RecentPropertyList } from './_components/recent-property-list'
 import { countByStatus, listLeads } from './_data/leads'
 import { LeadList } from './leads/_components/lead-list'
@@ -30,7 +30,7 @@ export default async function DashboardOverviewPage() {
         primaryAction={{
           label: 'Novo imóvel',
           icon: Plus,
-          render: (content) => <Link href={NEW_PROPERTY_HREF}>{content}</Link>,
+          render: (content) => <NewPropertyLink>{content}</NewPropertyLink>,
         }}
       />
       {features.leads ? (

@@ -37,8 +37,6 @@ const SECTIONS = [
     mobileLabel: 'Perfil',
     icon: CircleUser,
     group: 'conta',
-    // Phones: the account card on top (with its chevron) opens it.
-    homeHidden: true,
     keywords: [
       'perfil',
       'nome',
@@ -115,7 +113,6 @@ export function SettingsModal({
         name: account.name,
         secondary: account.email,
         avatarUrl: account.avatarUrl,
-        section: 'conta',
       }}
       appearance="aparencia"
       // Phones: the app's own sections sit under "App", as in the Claude app.

@@ -9,6 +9,7 @@ import { RecentPropertyList } from './recent-property-list'
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn() }),
 }))
+vi.mock('./new-property-host', () => ({ useOpenNewProperty: () => vi.fn() }))
 vi.mock('@/app/actions/properties', () => ({ setPropertyStatus: vi.fn() }))
 
 const base: Property = {

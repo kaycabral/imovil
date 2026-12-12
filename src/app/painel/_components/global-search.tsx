@@ -2,7 +2,7 @@
 
 import { loadMyProperties, type MyPropertySummary } from '@/app/actions/properties'
 import { propertyStatusLabel } from '@/app/painel/_components/status-badges'
-import { NEW_PROPERTY_HREF, type NavItem } from '@/lib/painel-nav'
+import { type NavItem } from '@/lib/painel-nav'
 import {
   CommandDialog,
   CommandEmpty,
@@ -16,6 +16,7 @@ import { Home, Plus, Settings } from 'lucide-react'
 import type { Route } from 'next'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useOpenNewProperty } from './new-property-host'
 import { openSettings } from './settings-modal'
 
 /**
@@ -33,6 +34,7 @@ export function GlobalSearch({
   pages: readonly NavItem[]
 }) {
   const router = useRouter()
+  const openNewProperty = useOpenNewProperty()
   const [properties, setProperties] = useState<MyPropertySummary[] | null>(null)
 
   useEffect(() => {
@@ -66,7 +68,13 @@ export function GlobalSearch({
       <CommandList>
         <CommandEmpty>{properties === null ? 'Carregando…' : 'Nada encontrado.'}</CommandEmpty>
         <CommandGroup heading="Ações">
-          <CommandItem value="Novo imóvel criar anunciar" onSelect={() => go(NEW_PROPERTY_HREF)}>
+          <CommandItem
+            value="Novo imóvel criar anunciar"
+            onSelect={() => {
+              onOpenChange(false)
+              openNewProperty()
+            }}
+          >
             <Plus aria-hidden />
             Novo imóvel
           </CommandItem>
@@ -100,9 +108,9 @@ export function GlobalSearch({
               >
                 <Home aria-hidden />
                 <span className="truncate">{p.title}</span>
-                <CommandShortcut>
+                <span className="text-muted-foreground ml-auto shrink-0 text-xs">
                   {p.neighborhood} · {propertyStatusLabel[p.status]}
-                </CommandShortcut>
+                </span>
               </CommandItem>
             ))}
           </CommandGroup>
