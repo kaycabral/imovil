@@ -18,7 +18,8 @@ describe('brand assets', () => {
   it('manifest names the app and ships the install icons', () => {
     const m = manifest()
     expect(m.name).toBe('Imovil')
-    expect(m.start_url).toBe('/imoveis')
+    expect(m.id).toBe('/imoveis')
+    expect(m.start_url).toBe('/start?source=pwa')
     expect(m.icons?.map((i) => i.purpose)).toEqual(['any', 'any', 'maskable'])
   })
 
