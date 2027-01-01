@@ -55,7 +55,7 @@
     "@cbrl/design": "^0.68.1",
     "@cbrl/env": "^0.1.1",
     "@cbrl/log": "^0.1.0",
-    "@cbrl/next": "^0.8.0",
+    "@cbrl/next": "^0.9.0",
     "@cbrl/supabase": "^0.5.0",
     "@hookform/resolvers": "^7.0.13",
     "@supabase/ssr": "^0.12.7",
