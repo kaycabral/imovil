@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'Política de privacidade do Imovil.',
 }
 
-const LAST_UPDATED = '2026-11-23'
+const LAST_UPDATED = '2027-01-01'
 const CONTACT_EMAIL = 'privacidade@cbrl.dev'
 
 export default function PrivacidadePage() {
@@ -75,7 +75,8 @@ export default function PrivacidadePage() {
             </li>
             <li>
               <strong>Vercel</strong>: hospedagem do site e medição anônima de audiência, sem
-              cookies.
+              cookies, incluindo de onde veio a visita (uma busca, uma rede social, um assistente de
+              IA ou outro site).
             </li>
             <li>
               <strong>Google</strong>: login com a sua conta Google (recebemos nome, e-mail e foto
@@ -133,7 +134,11 @@ export default function PrivacidadePage() {
           <h2>Histórico de versões</h2>
           <ul>
             <li>
-              <strong>{LAST_UPDATED}</strong>: medição anônima de audiência, sem cookies.
+              <strong>{LAST_UPDATED}</strong>: a medição anônima passa a contar de onde veio a
+              visita.
+            </li>
+            <li>
+              <strong>2026-11-23</strong>: medição anônima de audiência, sem cookies.
             </li>
             <li>
               <strong>2026-05-07</strong>: versão inicial.

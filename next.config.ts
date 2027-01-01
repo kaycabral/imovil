@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
   // An HTTP redirect keeps the fragment, which a streamed RSC redirect drops.
   async redirects() {
     return [
+      // Here and not in a page: this keeps the query (utm_*) of the link.
+      { source: '/', destination: '/imoveis', permanent: false },
       { source: '/painel/perfil', destination: '/painel#configuracoes/conta', permanent: false },
     ]
   },
